@@ -31,11 +31,11 @@ jobs:
         run: npm ci
 
       - name: Build PWA
+        # vite.config.ts automatically derives /<repo>/ from GITHUB_REPOSITORY.
+        # For a custom domain at the root, add:
+        #   env:
+        #     BASE_PATH: /
         run: npm run build
-        env:
-          # vite.config.ts automatically derives /<repo>/ from GITHUB_REPOSITORY.
-          # To serve from a custom domain at the root, uncomment:
-          # BASE_PATH: /
 
       - name: Add .nojekyll
         run: touch dist/.nojekyll
