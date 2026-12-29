@@ -23,8 +23,8 @@ export default defineConfig({
         short_name: 'ClearDays',
         description:
           'Gentle, private timers for every substance or habit you are leaving behind. Watch your clear days add up.',
-        theme_color: '#F3EFE5',
-        background_color: '#F3EFE5',
+        theme_color: '#F2F2F7',
+        background_color: '#F2F2F7',
         display: 'standalone',
         orientation: 'portrait',
         start_url: base,

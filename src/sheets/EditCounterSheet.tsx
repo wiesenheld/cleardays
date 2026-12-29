@@ -37,7 +37,7 @@ export function EditCounterSheet({ open, onClose, counter, currency, onSave, onR
     <Sheet
       open={open}
       onClose={onClose}
-      eyebrow="FINE-TUNE"
+      eyebrow="Edit counter"
       title={`Edit ${counter.name}`}
       footer={
         <button type="submit" form={COUNTER_FORM_ID} className="btn btn-primary btn-block">

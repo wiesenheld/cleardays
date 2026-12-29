@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Plus, Sun, UserRound } from 'lucide-react';
 import type { Counter, Settings } from '../types';
 import { navigate } from '../hooks/useRoute';
@@ -10,6 +9,7 @@ import { CounterCard } from '../components/CounterCard';
 import { PledgeCard } from '../components/PledgeCard';
 import { AddCounterSheet } from '../sheets/AddCounterSheet';
 import { plural } from '../lib/format';
+import { useState } from 'react';
 
 interface HomeProps {
   counters: Counter[];
@@ -37,12 +37,7 @@ export function Home({ counters, settings, pledges, onPledge, onAddCounter }: Ho
           <p className="eyebrow">{todayLabel(now)}</p>
           <h1 className="home-greeting">
             {greeting}
-            {settings.name ? (
-              <>
-                , <em>{settings.name}</em>
-              </>
-            ) : null}
-            .
+            {settings.name ? <> {settings.name}</> : null}.
           </h1>
           <p className="home-sub">Here&rsquo;s to another clear day.</p>
         </div>
@@ -52,7 +47,7 @@ export function Home({ counters, settings, pledges, onPledge, onAddCounter }: Ho
           onClick={() => navigate('/settings')}
           aria-label="Open settings"
         >
-          {avatarText ? <span aria-hidden="true">{avatarText}</span> : <UserRound size={20} strokeWidth={2} aria-hidden="true" />}
+          {avatarText ? <span aria-hidden="true">{avatarText}</span> : <UserRound size={19} strokeWidth={2} aria-hidden="true" />}
         </button>
       </header>
 
@@ -70,24 +65,25 @@ export function Home({ counters, settings, pledges, onPledge, onAddCounter }: Ho
             </h2>
             <p className="section-sub">
               {count > 0
-                ? `${count} ${plural(count, 'clock')} running — updating live.`
+                ? `${count} ${plural(count, 'timer')} running — updating live.`
                 : 'Nothing ticking yet.'}
             </p>
           </div>
-          <button type="button" className="add-btn" onClick={() => setAddOpen(true)}>
-            <Plus size={17} strokeWidth={2.5} aria-hidden="true" />
-            Add
-          </button>
+          {count > 0 && (
+            <button type="button" className="add-btn" onClick={() => setAddOpen(true)}>
+              <Plus size={16} strokeWidth={2.6} aria-hidden="true" />
+              Add
+            </button>
+          )}
         </div>
 
         {count > 0 ? (
           <div className="counter-list">
-            {counters.map((counter, index) => (
+            {counters.map((counter) => (
               <CounterCard
                 key={counter.id}
                 counter={counter}
                 now={now}
-                index={index}
                 onOpen={() => navigate(`/counter/${encodeURIComponent(counter.id)}`)}
               />
             ))}
@@ -95,7 +91,7 @@ export function Home({ counters, settings, pledges, onPledge, onAddCounter }: Ho
         ) : (
           <div className="empty-state">
             <span className="empty-icon" aria-hidden="true">
-              <Sun size={28} strokeWidth={1.9} />
+              <Sun size={26} strokeWidth={1.9} />
             </span>
             <h3>Your first clear day starts here.</h3>
             <p>

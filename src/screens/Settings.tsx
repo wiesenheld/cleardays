@@ -34,20 +34,18 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
   return (
     <main className="screen settings-screen">
       <header className="page-head">
-        <p className="eyebrow">MAKE IT YOURS</p>
-        <h1 className="page-title">
-          Settle <em>in</em>.
-        </h1>
-        <p className="page-sub">A few gentle details, kept only on this device.</p>
+        <p className="eyebrow">Preferences</p>
+        <h1 className="page-title">Settings</h1>
+        <p className="page-sub">Kept privately on this device.</p>
       </header>
 
       {settings.isDemo && (
         <section className="demo-banner" aria-label="Sample journey">
           <span className="demo-banner-icon" aria-hidden="true">
-            <Sparkles size={18} strokeWidth={2} />
+            <Sparkles size={17} strokeWidth={2} />
           </span>
           <div className="demo-banner-copy">
-            <p className="demo-banner-title">You&rsquo;re exploring a sample journey</p>
+            <p className="demo-banner-title">Sample journey</p>
             <p className="demo-banner-sub">These clocks are example data. Clear them whenever you&rsquo;re ready to begin your own.</p>
             <button type="button" className="demo-banner-btn" onClick={requestClear}>
               Start my own journey
@@ -61,14 +59,14 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
           For you
         </h2>
         <div className="settings-card">
-          <div className="settings-row settings-field-row">
+          <div className="settings-field">
             <div className="settings-row-copy">
               <span className="settings-row-icon" aria-hidden="true">
-                <UserRound size={18} strokeWidth={2} />
+                <UserRound size={17} strokeWidth={2} />
               </span>
               <div>
                 <label className="settings-label" htmlFor="settings-name">
-                  What should we call you?
+                  Name
                 </label>
                 <p className="settings-meta">Used only for the greeting on Today.</p>
               </div>
@@ -88,7 +86,7 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
 
           <div className="settings-divider" />
 
-          <div className="settings-row settings-field-row">
+          <div className="settings-field">
             <div className="settings-row-copy">
               <span className="settings-row-icon" aria-hidden="true">
                 <span className="currency-glyph">¤</span>
@@ -129,22 +127,22 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
         </h2>
         <div className="settings-card settings-actions">
           <button type="button" className="settings-action" onClick={requestDemo}>
-            <span className="settings-row-icon is-gold" aria-hidden="true">
-              <Sparkles size={18} strokeWidth={2} />
+            <span className="settings-row-icon" aria-hidden="true">
+              <Sparkles size={17} strokeWidth={2} />
             </span>
             <span className="settings-action-copy">
               <span className="settings-label">Load sample journey</span>
-              <span className="settings-meta">Take a look around with three example counters.</span>
+              <span className="settings-meta">Explore with three example counters.</span>
             </span>
           </button>
           <div className="settings-divider" />
           <button type="button" className="settings-action is-danger" onClick={requestClear}>
             <span className="settings-row-icon is-danger" aria-hidden="true">
-              {settings.isDemo ? <RotateCcw size={18} strokeWidth={2} /> : <Trash2 size={18} strokeWidth={2} />}
+              {settings.isDemo ? <RotateCcw size={17} strokeWidth={2} /> : <Trash2 size={17} strokeWidth={2} />}
             </span>
             <span className="settings-action-copy">
               <span className="settings-label">
-                {settings.isDemo ? 'Start fresh with my own counters' : 'Clear all data & start over'}
+                {settings.isDemo ? 'Start with my own counters' : 'Clear all data & start over'}
               </span>
               <span className="settings-meta">
                 {settings.isDemo
@@ -158,19 +156,18 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
 
       <section className="privacy-card" aria-label="Privacy">
         <span className="privacy-icon" aria-hidden="true">
-          <ShieldCheck size={22} strokeWidth={2} />
+          <ShieldCheck size={20} strokeWidth={2} />
         </span>
         <div>
           <h2 className="privacy-title">Private by design</h2>
           <p>
-            Everything you track and write stays in this app on this device. No account, no cloud, no ads, no tracking —
-            just your own quiet corner.
+            Everything you track stays in this app on this device. No account, no cloud, no ads, no tracking.
           </p>
         </div>
       </section>
 
       <section className="care-note" aria-label="A note on care">
-        <Heart size={16} strokeWidth={2} aria-hidden="true" />
+        <Heart size={15} strokeWidth={2} aria-hidden="true" />
         <p>
           ClearDays is a self-tracking tool, not medical care or crisis support. If you are in immediate danger, contact
           your local emergency services or someone you trust.
@@ -178,10 +175,10 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
       </section>
 
       <footer className="settings-footer">
-        <BrandMark size={34} />
+        <BrandMark size={32} />
         <div>
           <p className="settings-footer-name">ClearDays</p>
-          <p className="settings-footer-meta">Version 1.0 · Made for quiet victories.</p>
+          <p className="settings-footer-meta">Version 1.0</p>
         </div>
       </footer>
 
@@ -189,7 +186,7 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
         open={pending === 'demo'}
         onClose={() => setPending(null)}
         onConfirm={onLoadDemo}
-        eyebrow="SAMPLE JOURNEY"
+        eyebrow="Sample journey"
         title="Try it with example data?"
         description={
           <>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RotateCcw, Sprout } from 'lucide-react';
 import type { Counter } from '../types';
-import { colorVars } from '../data/colors';
 import { formatFriendlyDuration } from '../lib/format';
 import { elapsedMs } from '../lib/time';
 import { Glyph } from '../components/Icons';
@@ -28,7 +27,7 @@ export function ResetSheet({ open, onClose, counter, now, onReset }: ResetSheetP
     <Sheet
       open={open}
       onClose={onClose}
-      eyebrow="A NEW CHAPTER"
+      eyebrow="A new chapter"
       title="Begin again."
       footer={
         <div className="sheet-actions">
@@ -51,7 +50,7 @@ export function ResetSheet({ open, onClose, counter, now, onReset }: ResetSheetP
         </p>
       </div>
 
-      <div className="reset-summary" style={colorVars(counter.color)}>
+      <div className="reset-summary">
         <span className="reset-summary-icon">
           <Glyph icon={counter.icon} size={22} strokeWidth={2} />
         </span>

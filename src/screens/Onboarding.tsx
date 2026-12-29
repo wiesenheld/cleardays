@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   Info,
   LockKeyhole,
-  Plus,
   Sparkles,
   Timer,
   Trophy,
@@ -13,7 +12,6 @@ import {
 } from 'lucide-react';
 import type { Counter, SubstanceTemplate } from '../types';
 import { CATEGORY_LABELS, SUBSTANCES } from '../data/substances';
-import { colorVars } from '../data/colors';
 import { useNow } from '../hooks/useNow';
 import { DAY_MS, fromLocalInput, HOUR_MS, MINUTE_MS, SECOND_MS, toLocalInput } from '../lib/time';
 import { cx } from '../lib/utils';
@@ -61,7 +59,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
       id: 'preview',
       name: 'Alcohol',
       icon: 'wine',
-      color: 'amber',
+      color: 'pine',
       startedAt: new Date(start).toISOString(),
       createdAt: new Date(start).toISOString(),
       resets: [],
@@ -125,25 +123,19 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
   if (step === 0) {
     return (
       <div className="onboarding onboarding-welcome">
-        <span className="welcome-blob welcome-blob-one" aria-hidden="true" />
-        <span className="welcome-blob welcome-blob-two" aria-hidden="true" />
-
         <header className="welcome-top">
           <BrandLockup compact />
           <span className="onboard-private">
-            <LockKeyhole size={13} strokeWidth={2.2} aria-hidden="true" />
-            Private on this device
+            <LockKeyhole size={12} strokeWidth={2.2} aria-hidden="true" />
+            Private
           </span>
         </header>
 
         <div className="welcome-body">
           <div className="welcome-copy">
-            <p className="eyebrow">A GENTLER WAY TO KEEP GOING</p>
-            <h1 className="welcome-title">
-              Every clear <em>hour</em> counts.
-            </h1>
+            <h1 className="welcome-title">Every clear hour counts.</h1>
             <p className="welcome-lead">
-              Track your time away from the things that were holding you back — one honest, imperfect day at a time.
+              Track your time away from the things that were holding you back — one day at a time.
             </p>
           </div>
 
@@ -160,9 +152,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
           <div className="feature-row">
             {WELCOME_FEATURES.map(({ icon: Icon, label }) => (
               <div key={label} className="feature-chip">
-                <span className="feature-chip-icon" aria-hidden="true">
-                  <Icon size={16} strokeWidth={2.1} />
-                </span>
+                <Icon size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{label}</span>
               </div>
             ))}
@@ -171,10 +161,9 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
           <div className="welcome-cta">
             <button type="button" className="btn btn-primary btn-large btn-block" onClick={() => setStep(1)}>
               Set up my counters
-              <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
             </button>
             <button type="button" className="btn btn-text btn-block" onClick={onDemo}>
-              <Sparkles size={16} strokeWidth={2.1} aria-hidden="true" />
+              <Sparkles size={15} strokeWidth={2.1} aria-hidden="true" />
               Explore with a sample journey
             </button>
             <p className="welcome-note">No account. No judgement. Just yours.</p>
@@ -204,7 +193,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
           aria-valuenow={step + 1}
         >
           {[0, 1, 2].map((i) => (
-            <span key={i} className={cx('step-seg', i < step && 'is-done', i === step && 'is-active')} />
+            <span key={i} className={cx('step-seg', i <= step && 'is-active')} />
           ))}
         </div>
         <span className="step-count">{step + 1} / 3</span>
@@ -214,10 +203,8 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
         <>
           <div className="onboarding-scroll" ref={scrollRef}>
             <div className="onboard-heading">
-              <p className="eyebrow">STEP 2 OF 3</p>
-              <h1 className="onboard-title">
-                What are you <em>leaving behind?</em>
-              </h1>
+              <p className="eyebrow">Step 2 of 3</p>
+              <h1 className="onboard-title">What are you leaving behind?</h1>
               <p className="onboard-lead">Pick everything you want a timer for. You can add more later.</p>
             </div>
 
@@ -232,17 +219,18 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
                         key={s.id}
                         type="button"
                         className={cx('onboard-tile', isSelected && 'is-selected')}
-                        style={colorVars(s.color) as CSSProperties}
                         aria-pressed={isSelected}
                         onClick={() => toggle(s.id)}
                       >
                         <span className="onboard-tile-icon" aria-hidden="true">
-                          <Glyph icon={s.icon} size={20} strokeWidth={2} />
+                          <Glyph icon={s.icon} size={19} strokeWidth={2} />
                         </span>
                         <span className="onboard-tile-name">{s.name}</span>
-                        <span className="onboard-tile-check" aria-hidden="true">
-                          {isSelected ? <Check size={14} strokeWidth={3} /> : <Plus size={14} strokeWidth={2.4} />}
-                        </span>
+                        {isSelected && (
+                          <span className="onboard-tile-check" aria-hidden="true">
+                            <Check size={13} strokeWidth={3} />
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -259,7 +247,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
             <p className="foot-hint">
               {selected.length === 0
                 ? 'Choose at least one to continue.'
-                : `${selected.length} selected · one day at a time`}
+                : `${selected.length} selected`}
             </p>
             <button
               type="button"
@@ -268,7 +256,6 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
               onClick={goToDates}
             >
               Continue
-              <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
             </button>
           </footer>
         </>
@@ -276,10 +263,8 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
         <>
           <div className="onboarding-scroll" ref={scrollRef}>
             <div className="onboard-heading">
-              <p className="eyebrow">STEP 3 OF 3</p>
-              <h1 className="onboard-title">
-                When did <em>it</em> begin?
-              </h1>
+              <p className="eyebrow">Step 3 of 3</p>
+              <h1 className="onboard-title">When did it begin?</h1>
               <p className="onboard-lead">
                 Set when each clock should start. An estimate is okay — what matters is from here on.
               </p>
@@ -315,11 +300,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
                 const ms = drafts[template.id];
                 const valid = Number.isFinite(ms);
                 return (
-                  <div
-                    key={template.id}
-                    className={cx('date-card', !valid && 'has-error')}
-                    style={colorVars(template.color) as CSSProperties}
-                  >
+                  <div key={template.id} className={cx('date-card', !valid && 'has-error')}>
                     <div className="date-card-head">
                       <span className="date-card-icon" aria-hidden="true">
                         <Glyph icon={template.icon} size={19} strokeWidth={2} />
@@ -361,7 +342,6 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
 
           <footer className="onboard-foot">
             <button type="button" className="btn btn-primary btn-large btn-block" onClick={finish}>
-              <Sparkles size={17} strokeWidth={2.2} aria-hidden="true" />
               Start my counters
             </button>
           </footer>

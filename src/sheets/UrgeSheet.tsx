@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { GlassWater, MapPin, MessageCircle, Pause, Play, Quote } from 'lucide-react';
 import type { Counter } from '../types';
-import { colorVars } from '../data/colors';
 import { cx } from '../lib/utils';
 import { Sheet } from '../components/Sheet';
 
@@ -79,7 +78,7 @@ export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
     <Sheet
       open={open}
       onClose={onClose}
-      eyebrow="URGE TOOLKIT"
+      eyebrow="Urge toolkit"
       title="Ride the wave."
       footer={
         <button type="button" className="btn btn-soft btn-block" onClick={onClose}>
@@ -98,10 +97,10 @@ export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
           <div className="breath-orb" aria-hidden="true">
             <span className="breath-orb-shine" />
           </div>
-          <div className="breath-copy" aria-live="polite">
-            <span className="breath-phase">{copy.label}</span>
-            <span className="breath-hint">{copy.hint}</span>
-          </div>
+        </div>
+        <div className="breath-copy" aria-live="polite">
+          <span className="breath-phase">{copy.label}</span>
+          <span className="breath-hint">{copy.hint}</span>
         </div>
         <div className="breath-controls">
           <button type="button" className="btn btn-primary btn-small" onClick={toggle}>
@@ -141,7 +140,7 @@ export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
         </ul>
       </section>
 
-      <blockquote className="urge-why" style={counter ? colorVars(counter.color) : undefined}>
+      <blockquote className="urge-why">
         <Quote size={17} strokeWidth={2.2} aria-hidden="true" />
         <p>
           {counter?.why ? (

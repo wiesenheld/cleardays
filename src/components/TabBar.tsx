@@ -1,4 +1,4 @@
-import { House, Route, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { ChartLine, House, Settings, type LucideIcon } from 'lucide-react';
 import type { Route as AppRoute } from '../types';
 import { navigate } from '../hooks/useRoute';
 
@@ -11,8 +11,8 @@ interface TabDef {
 
 const TABS: TabDef[] = [
   { key: 'home', label: 'Today', icon: House, path: '/home' },
-  { key: 'journey', label: 'Journey', icon: Route, path: '/journey' },
-  { key: 'settings', label: 'Settings', icon: SlidersHorizontal, path: '/settings' },
+  { key: 'journey', label: 'Journey', icon: ChartLine, path: '/journey' },
+  { key: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
 ];
 
 export function TabBar({ route }: { route: AppRoute }) {
@@ -30,7 +30,7 @@ export function TabBar({ route }: { route: AppRoute }) {
             aria-current={active ? 'page' : undefined}
             onClick={() => navigate(tab.path)}
           >
-            <Icon size={19} strokeWidth={active ? 2.3 : 1.9} aria-hidden="true" />
+            <Icon size={23} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
             <span>{tab.label}</span>
           </button>
         );

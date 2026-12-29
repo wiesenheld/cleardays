@@ -45,7 +45,8 @@ await shot('05-welcome-again');
 
 // Demo journey
 await page.getByRole('button', { name: /Explore with a sample journey/ }).click();
-await page.waitForTimeout(900);
+await page.locator('.toast').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
+await page.waitForTimeout(300);
 await shot('06-home');
 await shot('07-home-full', { fullPage: true });
 

@@ -52,8 +52,7 @@ const fonts = await page.evaluate(async () => {
   await document.fonts.ready;
   return [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family))];
 });
-assert.ok(fonts.includes('Fraunces Variable'));
-assert.ok(fonts.includes('Manrope Variable'));
+assert.ok(fonts.includes('Inter Variable'));
 await ctx.setOffline(false);
 
 const iconRes = await page.request.get(`${BASE}icons/icon-192.png`);

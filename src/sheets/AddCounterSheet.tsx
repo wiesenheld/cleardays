@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Plus, Sparkles } from 'lucide-react';
 import type { Counter, SubstanceTemplate } from '../types';
 import { CATEGORY_LABELS, SUBSTANCES } from '../data/substances';
-import { colorVars } from '../data/colors';
 import { cx, uid } from '../lib/utils';
 import {
   COUNTER_FORM_ID,
@@ -53,7 +52,7 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
   const chooseCustom = () => {
     setTemplate(null);
     setIsCustom(true);
-    setDraft({ ...draftFromTemplate(), name: '', color: 'pine', icon: 'sparkles' });
+    setDraft({ ...draftFromTemplate(), name: '', icon: 'sparkles' });
     setStep('form');
   };
 
@@ -81,8 +80,8 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
     onClose();
   };
 
-  const sheetTitle = step === 'pick' ? 'Add a counter' : isCustom ? 'Create your own' : `A clock for ${template?.name ?? 'you'}`;
-  const sheetEyebrow = step === 'pick' ? 'NEW CLOCK' : 'MAKE IT YOURS';
+  const sheetTitle = step === 'pick' ? 'Add a counter' : isCustom ? 'Create your own' : template?.name ?? 'New counter';
+  const sheetEyebrow = step === 'pick' ? 'New counter' : isCustom ? 'Custom' : 'New counter';
 
   return (
     <Sheet
@@ -115,7 +114,6 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
                       key={s.id}
                       type="button"
                       className={cx('pick-tile', tracked && 'is-tracked')}
-                      style={colorVars(s.color)}
                       disabled={tracked}
                       onClick={() => chooseTemplate(s)}
                       aria-label={tracked ? `${s.name} — already tracking` : `Track ${s.name}`}
@@ -125,11 +123,13 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
                       </span>
                       <span className="pick-text">
                         <span className="pick-name">{s.name}</span>
-                        <span className="pick-meta">{tracked ? 'Already tracking' : 'Start a clock'}</span>
+                        <span className="pick-meta">{tracked ? 'Tracking' : 'Start a clock'}</span>
                       </span>
-                      <span className="pick-mark" aria-hidden="true">
-                        {tracked ? <Check size={15} strokeWidth={2.6} /> : <Plus size={15} strokeWidth={2.4} />}
-                      </span>
+                      {tracked && (
+                        <span className="pick-mark" aria-hidden="true">
+                          <Check size={15} strokeWidth={2.6} />
+                        </span>
+                      )}
                     </button>
                   );
                 })}

@@ -21,13 +21,13 @@ No account. No cloud. No judgement. Just yours.
 ## What it does
 
 ### Live, independent clocks
-- Track any number of counters at once — each has its own start date and time, colour, icon and optional daily spend and “why”.
+- Track any number of counters at once — each has its own start date and time, icon and optional daily spend and “why”.
 - Timers show **days, hours, minutes and seconds**, computed from stored timestamps rather than incrementing counters, so they stay accurate after the phone sleeps or the app is closed.
 - 12 built‑in templates (Alcohol, Nicotine, Vaping, Cannabis, Cocaine, Opioids, Benzodiazepines, Gambling, Pornography, Caffeine, Sugar, Social media) plus fully custom counters.
 
 ### I Am Sober–style depth
 - **Guided onboarding** — choose what you’re leaving behind, set when each clock started, add an optional name.
-- **Daily pledge** — “Just for today, I choose clear.” A new promise each day with a gentle burst animation, a streak chip and a recorded history.
+- **Daily pledge** — “Just for today, I choose clear.” A new promise each day with a streak label, a clear pledged state and a recorded history.
 - **13 milestones** — from 24 hours to 10 years, with progress rings, time‑to‑go and a scrollable medal rail on every counter.
 - **Next milestone** card with a live percentage ring, and a “Milestone moments” timeline on Journey.
 - **Savings estimate** — optional daily spend becomes money kept so far, per counter and combined, in your chosen currency.
@@ -39,10 +39,10 @@ No account. No cloud. No judgement. Just yours.
 - **Sample journey** — a complete three‑counter demo with past chapters, notes and five days of pledges. Load it from the welcome screen or Settings; start fresh whenever you like.
 
 ### Made for a phone
-- Mobile‑first layout (centred 480 px column on larger screens) with safe‑area insets for notched iPhones, a floating forest tab bar, bottom sheets with focus trapping and Escape/backdrop dismissal, haptics‑free tactile press states, and reduced‑motion support.
+- Mobile‑first layout (centred 480 px column on larger screens) with safe‑area insets for notched iPhones, a standard translucent iOS tab bar, bottom sheets with focus trapping and Escape/backdrop dismissal, tactile press states, and reduced‑motion support.
 - Installable PWA: standalone display, own icon, splash colour, offline app shell via Workbox service worker and an auto‑updating cache.
-- Local bundled fonts (Fraunces + Manrope) — no requests to Google Fonts or any third party at runtime.
-- Original visual identity: warm oat paper, deep forest, sunrise gold, editorial serif headlines and a hand‑built sunrise `BrandMark`. No assets, names or trademarks from I Am Sober are used.
+- Typography: native system sans‑serif stack (SF Pro on iPhone) with locally bundled **Inter Variable** as the fallback — no requests to Google Fonts or any third party at runtime.
+- Quiet, Apple‑inspired visual language: iOS grouped grey background, white cards with hairline separators, one blue accent (semantic green/red only where meaningful), large‑title headers and the original sunrise `BrandMark`. No assets, names or trademarks from I Am Sober are used.
 
 ---
 
@@ -100,7 +100,7 @@ A Capacitor iOS project is already generated and synced in [`ios/App`](ios/App):
 
 - Bundle ID `com.cleardays.app`, display name **ClearDays**, marketing version 1.0 (build 1).
 - Deployment target iOS 15, Swift Package Manager (no CocoaPods needed).
-- Portrait‑only on iPhone, forced light interface style, native app icon (`AppIcon-512@2x.png`, 1024 px) and launch screen (`Splash.imageset`, oat paper with the ClearDays sunrise mark).
+- Portrait‑only on iPhone, forced light interface style, native app icon (`AppIcon-512@2x.png`, 1024 px, blue sunrise) and launch screen (`Splash.imageset`, system grey with the blue ClearDays sunrise tile).
 - Web assets are copied from `dist/` into `ios/App/App/public` by `cap sync`.
 
 Building the native app requires a Mac with Xcode:
@@ -163,7 +163,7 @@ npm run test:e2e                  # terminal 2 — 31 checks
 - urge toolkit opening and breathing toggling;
 - reset flow saving a chapter with note and restarting the clock, persistence;
 - Journey timeline content;
-- custom counter validation, spend preview, colour choice, creation;
+- custom counter validation, spend preview, icon choice, creation;
 - edit, delete confirmation and removal;
 - settings name/currency updates, sample journey load/reload, “Start my own journey”;
 - offline reload with the network disabled (app shell, sample data and bundled fonts served by the service worker);
@@ -171,9 +171,9 @@ npm run test:e2e                  # terminal 2 — 31 checks
 
 Also verified during development:
 
-- `npx tsc --noEmit` and `npm run build` complete cleanly (30 precached files, ~1.5 MB with fonts).
+- `npx tsc --noEmit` and `npm run build` complete cleanly (24 precached files, ~0.9 MB with fonts).
 - Responsive check at 320, 360, 390 and 430 px widths across every screen and sheet: no horizontal overflow.
-- Chapter copy and long template names (“Benzodiazepines”, “Pornography”) wrap cleanly in tiles and sheets.
+- Long template names (“Benzodiazepines”, “Pornography”) fit or wrap without overlapping controls in tiles and sheets.
 
 Helper scripts:
 
@@ -198,7 +198,7 @@ cleardays/
 │  ├─ App.tsx                 state, routing, all handlers, toasts
 │  ├─ main.tsx                entry, font imports, protocol-safe service-worker registration
 │  ├─ types.ts                Counter, ResetEntry, Settings, AppState, routes
-│  ├─ data/                   12 substance templates, 12‑colour palette, 13 milestones
+│  ├─ data/                   12 substance templates, legacy colour keys, 13 milestones
 │  ├─ lib/                    time + milestone math, formatting, storage, pledges
 │  ├─ hooks/                  useNow (ticking clock), useRoute (hash router)
 │  ├─ components/             Brand, CounterCard, CounterForm, PledgeCard, Sheet, TabBar, Toast, Icons
@@ -215,15 +215,18 @@ cleardays/
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Oat | `#F3EFE5` | App background |
-| Deep forest | `#123C2F` → `#1C5543` | Pledge card, hero gradients, tab bar |
-| Cream | `#F8F2E6` | Text on forest, primary buttons on dark |
-| Gold | `#E5B25C` / `#F2CE8A` | Sunrise glow, emphasis, burst |
-| Ink | `#1B2923` | Primary text |
-| Card surface | `#FCFAF5` | Cards, sheets |
-| Danger | `#A64134` | Reset/delete actions only |
+| Grouped background | `#F2F2F7` | App and sheet background |
+| Card surface | `#FFFFFF` | Cards, lists, controls |
+| Fill | `rgba(118, 118, 128, 0.12)` | Inputs, icon wells, secondary buttons |
+| Separator | `rgba(60, 60, 67, 0.12)` | Hairline dividers and list rules |
+| Label | `#1D1D1F` | Primary text and timer digits |
+| Secondary label | `#6E6E73` | Supporting copy |
+| Tertiary label | `#8E8E93` | Captions, placeholders, inactive tabs |
+| Accent | `#007AFF` | Single accent: buttons, active tab, progress, highlights |
+| Success | `#34C759` / `#248A3D` | Live dot, pledged state, earned badges |
+| Danger | `#FF3B30` / `#D70015` | Reset/delete actions only |
 
-Typography: **Fraunces Variable** (display serif, `opsz`/`SOFT` axes tuned for large editorial headlines) and **Manrope Variable** (UI, tabular numerals for timers), both bundled locally via `@fontsource-variable`.
+Typography: system sans‑serif stack — `-apple-system` / SF Pro on iPhone, with **Inter Variable** bundled via `@fontsource-variable` for other platforms (weights 100–900, tabular numerals for timers).
 
 ---
 
@@ -253,6 +256,6 @@ Typography: **Fraunces Variable** (display serif, `opsz`/`SOFT` axes tuned for l
 
 ## Credits
 
-- Fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Manrope](https://fonts.google.com/specimen/Manrope) via `@fontsource-variable` (SIL Open Font License).
+- Font: [Inter](https://fonts.google.com/specimen/Inter) fallback via `@fontsource-variable` (SIL Open Font License); native system SF Pro is used on Apple devices.
 - Icons: [Lucide](https://lucide.dev) (ISC License) plus the original ClearDays sunrise mark.
 - Built with React 19, Vite 8, TypeScript 7, `vite-plugin-pwa` and Capacitor 8.

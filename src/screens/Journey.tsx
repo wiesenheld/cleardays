@@ -1,8 +1,7 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { ChevronDown, ChevronUp, Sprout, Sun } from 'lucide-react';
 import type { Counter, ResetEntry } from '../types';
 import { MILESTONES, type Milestone } from '../data/milestones';
-import { colorVars } from '../data/colors';
 import { navigate } from '../hooks/useRoute';
 import { useNow } from '../hooks/useNow';
 import { formatDate, formatFriendlyDuration, formatMoney, formatShortSpan, plural } from '../lib/format';
@@ -62,25 +61,16 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
   return (
     <main className="screen journey-screen">
       <header className="page-head">
-        <p className="eyebrow">THE LONG VIEW</p>
-        <h1 className="page-title">
-          Your <em>journey</em>.
-        </h1>
-        <p className="page-sub">Proof that quiet, ordinary days add up to something remarkable.</p>
+        <p className="eyebrow">Overview</p>
+        <h1 className="page-title">Journey</h1>
+        <p className="page-sub">Quiet days add up to something remarkable.</p>
       </header>
 
       <section className="journey-hero" aria-label="Journey summary">
-        <span className="journey-hero-glow" aria-hidden="true" />
-        <span className="journey-arc journey-arc-one" aria-hidden="true" />
-        <span className="journey-arc journey-arc-two" aria-hidden="true" />
-        <p className="journey-hero-eyebrow">CLEAR DAYS, COMBINED</p>
+        <p className="journey-hero-eyebrow">Clear days, combined</p>
         <div className="journey-big">
           <span className="journey-big-number">{combinedDays.toLocaleString()}</span>
-          <span className="journey-big-unit">
-            {combinedDays === 1 ? 'day' : 'days'}
-            <br />
-            of clear time
-          </span>
+          <span className="journey-big-unit">{combinedDays === 1 ? 'day' : 'days'}</span>
         </div>
         <div className="journey-mini-grid">
           <div className="journey-mini">
@@ -139,14 +129,9 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
               <>
                 <ol className="moments-list">
                   {visibleMoments.map((moment, index) => (
-                    <li
-                      key={moment.key}
-                      className={cx('moment-item', index === 0 && 'is-latest')}
-                      style={colorVars(moment.counter.color) as CSSProperties}
-                    >
+                    <li key={moment.key} className={cx('moment-item', index === 0 && 'is-latest')}>
                       <span className="moment-medal" aria-hidden="true">
                         <span>{moment.milestone.short}</span>
-                        {index === 0 && <i className="moment-spark" />}
                       </span>
                       <div className="moment-copy">
                         <p className="moment-title">
@@ -201,7 +186,7 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
               <>
                 <ul className="chapters-list">
                   {visibleChapters.map(({ key, counter, reset }) => (
-                    <li key={key} className="chapter-card" style={colorVars(counter.color) as CSSProperties}>
+                    <li key={key} className="chapter-card">
                       <div className="chapter-head">
                         <span className="chapter-icon" aria-hidden="true">
                           <Glyph icon={counter.icon} size={18} strokeWidth={2} />

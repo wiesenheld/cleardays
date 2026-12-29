@@ -2,7 +2,7 @@
   "appId": "com.cleardays.app",
   "appName": "ClearDays",
   "webDir": "dist",
-  "backgroundColor": "#F3EFE5",
+  "backgroundColor": "#F2F2F7",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": true,

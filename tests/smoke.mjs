@@ -74,7 +74,7 @@ try {
     const manifest = await manifestRes.json();
     assert.equal(manifest.short_name, 'ClearDays');
     assert.equal(manifest.display, 'standalone');
-    assert.equal(manifest.theme_color.toLowerCase(), '#f3efe5');
+    assert.equal(manifest.theme_color.toLowerCase(), '#f2f2f7');
     assert.equal(manifest.icons.length, 3);
     assert.ok(manifest.icons.some((i) => i.purpose === 'maskable'));
     ok('manifest.webmanifest has name, standalone display, theme colour and 3 icons');
@@ -259,8 +259,8 @@ try {
 
     await dialog.getByLabel('Name').fill('Late-night scrolling');
     await dialog.getByLabel('Daily spend').fill('3.5');
-    await dialog.getByRole('radio', { name: 'Rose' }).click();
-    assert.equal(await dialog.getByRole('radio', { name: 'Rose' }).getAttribute('aria-checked'), 'true');
+    await dialog.getByRole('radio', { name: 'heart' }).click();
+    assert.equal(await dialog.getByRole('radio', { name: 'heart' }).getAttribute('aria-checked'), 'true');
     const previewText = await dialog.locator('.spend-preview').innerText();
     assert.match(previewText, /\$105 a month/);
     await dialog.getByLabel(/Your why/).fill('Clearer mornings and calmer evenings.');
@@ -272,12 +272,12 @@ try {
     const custom = state.counters[0];
     assert.equal(custom.name, 'Late-night scrolling');
     assert.equal(custom.dailySpend, 3.5);
-    assert.equal(custom.color, 'rose');
+    assert.equal(custom.color, 'pine');
     assert.equal(custom.why, 'Clearer mornings and calmer evenings.');
     assert.equal(custom.substanceId, undefined);
     assert.equal(await page.locator('.counter-card').count(), 3);
     assert.match(await page.locator('.counter-card').first().innerText(), /Late-night scrolling/);
-    ok('custom counter is created with spend, colour, why and appears first on Today');
+    ok('custom counter is created with spend, icon, why and appears first on Today');
   });
 
   /* ------------------------------------------------------------------ */
@@ -436,8 +436,7 @@ try {
       await document.fonts.ready;
       return [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family))];
     });
-    assert.ok(loadedFonts.includes('Fraunces Variable'));
-    assert.ok(loadedFonts.includes('Manrope Variable'));
+    assert.ok(loadedFonts.includes('Inter Variable'));
     await offlineCtx.setOffline(false);
     await offlineCtx.close();
     ok('service worker activates and the app, sample data and bundled fonts reload with the network offline');

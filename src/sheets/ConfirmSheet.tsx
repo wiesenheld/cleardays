@@ -22,7 +22,7 @@ export function ConfirmSheet({
   description,
   confirmLabel,
   cancelLabel = 'Never mind',
-  eyebrow = 'ONE THING BEFORE YOU GO',
+  eyebrow = 'Confirm',
   tone = 'danger',
   icon,
 }: ConfirmSheetProps) {

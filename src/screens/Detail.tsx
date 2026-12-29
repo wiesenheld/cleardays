@@ -1,7 +1,7 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
-  ArrowLeft,
   Check,
+  ChevronLeft,
   ChevronRight,
   Flame,
   Pencil,
@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import type { Counter } from '../types';
 import { MILESTONES } from '../data/milestones';
-import { colorVars } from '../data/colors';
 import { navigate } from '../hooks/useRoute';
 import { useNow } from '../hooks/useNow';
 import { savedAmount } from '../lib/format';
@@ -54,8 +53,22 @@ function shortSpan(ms: number): string {
   return `${minutes}m`;
 }
 
+function formatMoneyCompact(amount: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+      notation: amount >= 100_000 ? 'compact' : 'standard',
+    }).format(amount);
+  } catch {
+    return `$${Math.round(amount).toLocaleString()}`;
+  }
+}
+
 function ProgressRing({ progress, children }: { progress: number; children: ReactNode }) {
-  const size = 78;
+  const size = 72;
   const stroke = 6;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -93,7 +106,7 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
     return (
       <main className="screen detail-missing">
         <span className="empty-icon" aria-hidden="true">
-          <Waves size={28} strokeWidth={1.9} />
+          <Waves size={26} strokeWidth={1.9} />
         </span>
         <h1>This counter has drifted off.</h1>
         <p>It may have been removed. Your other clocks are still running.</p>
@@ -131,66 +144,59 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
   };
 
   return (
-    <main className="detail-screen" style={colorVars(counter.color)}>
+    <main className="detail-screen">
+      <div className="detail-topbar">
+        <button type="button" className="nav-btn" onClick={() => navigate('/home')} aria-label="Back to Today">
+          <ChevronLeft size={24} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+        <span className="detail-topbar-label">Counter</span>
+        <button
+          type="button"
+          className="nav-btn"
+          onClick={() => setEditOpen(true)}
+          aria-label={`Edit ${counter.name}`}
+        >
+          <Pencil size={18} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+
       <section className="detail-hero">
-        <span className="hero-arc hero-arc-one" aria-hidden="true" />
-        <span className="hero-arc hero-arc-two" aria-hidden="true" />
-        <span className="hero-glow" aria-hidden="true" />
-
-        <div className="detail-topbar">
-          <button type="button" className="glass-btn" onClick={() => navigate('/home')} aria-label="Back to Today">
-            <ArrowLeft size={20} strokeWidth={2.2} aria-hidden="true" />
-          </button>
-          <span className="detail-topbar-label">Counter</span>
-          <button
-            type="button"
-            className="glass-btn"
-            onClick={() => setEditOpen(true)}
-            aria-label={`Edit ${counter.name}`}
-          >
-            <Pencil size={17} strokeWidth={2.1} aria-hidden="true" />
-          </button>
-        </div>
-
         <div className="detail-identity">
-          <span className="detail-icon">
+          <span className="detail-icon" aria-hidden="true">
             <Glyph icon={counter.icon} size={28} strokeWidth={2} />
           </span>
-          <div className="detail-identity-copy">
-            <h1 className="detail-title">{counter.name}</h1>
-            <p className="detail-sub">
-              {counter.name}-free · since {sinceLabel}
-            </p>
-          </div>
+          <h1 className="detail-title">{counter.name}</h1>
+          <p className="detail-sub">Clear since {sinceLabel}</p>
         </div>
 
-        <div
-          className="detail-timer"
-          role="timer"
-          aria-label={`${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes, ${parts.seconds} seconds clear`}
-        >
-          <div className="dt-unit dt-days">
-            <span className={cx('dt-num', parts.days >= 1000 && 'is-long')}>{parts.days}</span>
-            <span className="dt-label">days</span>
+        <div className="detail-timer-card">
+          <div
+            className="detail-timer"
+            role="timer"
+            aria-label={`${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes, ${parts.seconds} seconds clear`}
+          >
+            <div className="dt-unit dt-days">
+              <span className={cx('dt-num', parts.days >= 1000 && 'is-long')}>{parts.days}</span>
+              <span className="dt-label">{parts.days === 1 ? 'day' : 'days'}</span>
+            </div>
+            <div className="dt-unit">
+              <span className="dt-num">{pad2(parts.hours)}</span>
+              <span className="dt-label">hours</span>
+            </div>
+            <div className="dt-unit">
+              <span className="dt-num">{pad2(parts.minutes)}</span>
+              <span className="dt-label">min</span>
+            </div>
+            <div className="dt-unit">
+              <span className="dt-num">{pad2(parts.seconds)}</span>
+              <span className="dt-label">sec</span>
+            </div>
           </div>
-          <div className="dt-unit">
-            <span className="dt-num">{pad2(parts.hours)}</span>
-            <span className="dt-label">hours</span>
-          </div>
-          <div className="dt-unit">
-            <span className="dt-num">{pad2(parts.minutes)}</span>
-            <span className="dt-label">min</span>
-          </div>
-          <div className="dt-unit">
-            <span className="dt-num">{pad2(parts.seconds)}</span>
-            <span className="dt-label">sec</span>
-          </div>
+          <p className="detail-hero-foot">
+            <span className="hero-pulse" aria-hidden="true" />
+            Counting every second
+          </p>
         </div>
-
-        <p className="detail-hero-foot">
-          <span className="hero-pulse" aria-hidden="true" />
-          Counting every second of your clear time
-        </p>
       </section>
 
       <div className="detail-content">
@@ -199,13 +205,18 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
             {mile.next ? `${Math.round(mile.progress * 100)}%` : '100%'}
           </ProgressRing>
           <div className="next-copy">
-            <p className="eyebrow">{mile.next ? 'NEXT MILESTONE' : 'MILESTONES'}</p>
+            <p className="eyebrow">{mile.next ? 'Next milestone' : 'Milestones'}</p>
             {mile.next ? (
               <>
                 <h2 className="next-title">{mile.next.label}</h2>
                 <p className="next-sub">
                   <strong>{formatTimeLeft(mile.remainingMs)}</strong> to go
-                  {mile.nextAt ? <> · {new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(mile.nextAt)}</> : null}
+                  {mile.nextAt ? (
+                    <>
+                      {' '}·{' '}
+                      {new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(mile.nextAt)}
+                    </>
+                  ) : null}
                 </p>
               </>
             ) : (
@@ -217,31 +228,33 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
           </div>
         </section>
 
-        <button type="button" className="urge-card" onClick={() => setUrgeOpen(true)}>
-          <span className="urge-card-icon" aria-hidden="true">
-            <Waves size={22} strokeWidth={2} />
-          </span>
-          <span className="urge-card-copy">
-            <span className="urge-card-title">Riding an urge?</span>
-            <span className="urge-card-sub">Take a slow breath with our urge toolkit.</span>
-          </span>
-          <ChevronRight size={19} strokeWidth={2.1} className="urge-card-arrow" aria-hidden="true" />
-        </button>
+        <div className="quick-grid">
+          <button type="button" className="urge-card" onClick={() => setUrgeOpen(true)}>
+            <span className="urge-card-icon" aria-hidden="true">
+              <Waves size={20} strokeWidth={2} />
+            </span>
+            <span className="urge-card-copy">
+              <span className="urge-card-title">Riding an urge?</span>
+              <span className="urge-card-sub">Take a slow breath</span>
+            </span>
+            <ChevronRight size={18} strokeWidth={2.1} className="urge-card-arrow" aria-hidden="true" />
+          </button>
+        </div>
 
         <div className="stat-grid">
           <div className="stat-tile">
             <span className="stat-icon" aria-hidden="true">
-              <Flame size={17} strokeWidth={2.1} />
+              <Flame size={16} strokeWidth={2.1} />
             </span>
             <span className="stat-label">Longest streak</span>
             <span className="stat-value">{shortSpan(best)}</span>
             <span className="stat-foot">
-              {currentIsBest ? 'This chapter is your longest yet.' : 'Your personal best so far.'}
+              {currentIsBest ? 'Your longest chapter yet.' : 'Your personal best so far.'}
             </span>
           </div>
           <div className="stat-tile">
             <span className="stat-icon" aria-hidden="true">
-              <PiggyBank size={17} strokeWidth={2.1} />
+              <PiggyBank size={16} strokeWidth={2.1} />
             </span>
             <span className="stat-label">Money kept</span>
             {counter.dailySpend ? (
@@ -263,13 +276,15 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
 
         {counter.why ? (
           <section className="why-card" aria-label="Your why">
-            <Quote size={22} strokeWidth={1.9} className="why-mark" aria-hidden="true" />
-            <p className="eyebrow">YOUR WHY</p>
+            <div className="why-card-head">
+              <Quote size={15} strokeWidth={2.2} className="why-mark" aria-hidden="true" />
+              <p className="eyebrow">Your why</p>
+              <button type="button" className="why-edit" onClick={() => setEditOpen(true)}>
+                <Pencil size={12} strokeWidth={2.2} aria-hidden="true" />
+                Edit
+              </button>
+            </div>
             <p className="why-text">&ldquo;{counter.why}&rdquo;</p>
-            <button type="button" className="why-edit" onClick={() => setEditOpen(true)}>
-              <Pencil size={12} strokeWidth={2.2} aria-hidden="true" />
-              Edit
-            </button>
           </section>
         ) : (
           <button type="button" className="why-empty" onClick={() => setEditOpen(true)}>
@@ -310,10 +325,9 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
                     <span className="ms-short">{m.short}</span>
                     {reached && (
                       <span className="ms-check">
-                        <Check size={10} strokeWidth={3} />
+                        <Check size={9} strokeWidth={3.2} />
                       </span>
                     )}
-                    {isNext && <span className="ms-next-dot" />}
                   </span>
                   <span className="ms-name">{m.label}</span>
                 </div>
@@ -322,19 +336,20 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
           </div>
         </section>
 
-        <div className="detail-foot-actions">
+        <section className="detail-foot-actions" aria-label="Reset counter">
           <button type="button" className="text-action" onClick={() => setResetOpen(true)}>
-            <RotateCcw size={15} strokeWidth={2.1} aria-hidden="true" />
+            <RotateCcw size={15} strokeWidth={2.2} aria-hidden="true" />
             Start a new chapter
           </button>
           <p className="detail-foot-note">
             A reset starts your clock from now and saves this chapter to your Journey. No shame — just a fresh page.
           </p>
-        </div>
+        </section>
 
         <p className="detail-started">
           <span className="live-dot" aria-hidden="true" />
-          Clock started {sinceLabel} · {Math.floor(elapsed / DAY_MS)} clear {Math.floor(elapsed / DAY_MS) === 1 ? 'day' : 'days'} and counting
+          Clock started {sinceLabel} · {Math.floor(elapsed / DAY_MS)} clear{' '}
+          {Math.floor(elapsed / DAY_MS) === 1 ? 'day' : 'days'} and counting
         </p>
       </div>
 
@@ -370,18 +385,4 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
       />
     </main>
   );
-}
-
-function formatMoneyCompact(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-      notation: amount >= 100_000 ? 'compact' : 'standard',
-    }).format(amount);
-  } catch {
-    return `$${Math.round(amount).toLocaleString()}`;
-  }
 }

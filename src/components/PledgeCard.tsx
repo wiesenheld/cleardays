@@ -24,17 +24,13 @@ export function PledgeCard({ pledgedToday, streak, onPledge }: PledgeCardProps) 
     onPledge();
     setBurst(true);
     if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setBurst(false), 950);
+    timerRef.current = window.setTimeout(() => setBurst(false), 700);
   };
 
   const streakLabel = streak >= 2 ? `${streak} days in a row` : streak === 1 ? 'One day at a time' : 'A fresh promise';
 
   return (
     <section className={cx('pledge-card', pledgedToday && 'is-pledged')} aria-label="Daily pledge">
-      <span className="pledge-glow" aria-hidden="true" />
-      <span className="pledge-arc pledge-arc-one" aria-hidden="true" />
-      <span className="pledge-arc pledge-arc-two" aria-hidden="true" />
-
       <div className="pledge-top">
         <span className="pledge-kicker">
           <Sunrise size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -44,41 +40,27 @@ export function PledgeCard({ pledgedToday, streak, onPledge }: PledgeCardProps) 
       </div>
 
       <h2 className="pledge-title">
-        {pledgedToday ? (
-          <>
-            Today&rsquo;s promise <em>is made.</em>
-          </>
-        ) : (
-          <>
-            Just for today, <em>I choose clear.</em>
-          </>
-        )}
+        {pledgedToday ? 'Today’s promise is made.' : 'Just for today, I choose clear.'}
       </h2>
 
       <div className="pledge-bottom">
         <p className="pledge-copy">
-          {pledgedToday ? 'Carry it gently. Come back tomorrow to make it again.' : 'One small promise. One clear day.'}
+          {pledgedToday ? 'Come back tomorrow to make it again.' : 'One small promise. One clear day.'}
         </p>
         {pledgedToday ? (
           <span className="pledge-done">
-            <Check size={15} strokeWidth={2.8} aria-hidden="true" />
+            <Check size={14} strokeWidth={3} aria-hidden="true" />
             Pledged
           </span>
         ) : (
           <button type="button" className="pledge-btn" onClick={handlePledge}>
             I&rsquo;m in
-            <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
+            <ArrowRight size={15} strokeWidth={2.5} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {burst && (
-        <span className="pledge-burst" aria-hidden="true">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <i key={i} style={{ ['--i' as string]: i }} />
-          ))}
-        </span>
-      )}
+      {burst && <span className="pledge-burst" aria-hidden="true" />}
     </section>
   );
 }

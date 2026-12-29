@@ -1,7 +1,6 @@
-import { useState, type CSSProperties, type FormEvent } from 'react';
-import { CalendarDays, Coins, PenLine, Quote, Wallet } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { CalendarDays, Coins, Wallet } from 'lucide-react';
 import type { ColorKey, Counter, IconKey, SubstanceTemplate } from '../types';
-import { COLOR_KEYS, colorVars, paletteFor } from '../data/colors';
 import { MILESTONES } from '../data/milestones';
 import { formatDate, formatMoney } from '../lib/format';
 import { fromLocalInput, toLocalInput } from '../lib/time';
@@ -120,7 +119,6 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
     clearError('startedAt');
   };
 
-  // A tiny, honest preview of what the optional daily-spend figure becomes over time.
   const spendPreview = (() => {
     const parsed = Number(draft.dailySpend.replace(',', '.'));
     if (!Number.isFinite(parsed) || parsed <= 0) return null;
@@ -131,30 +129,24 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
     };
   })();
 
-  const palette = paletteFor(draft.color);
-  const previewWhy = draft.why.trim();
-
   return (
     <form id={COUNTER_FORM_ID} className="counter-form" onSubmit={handleSubmit} noValidate>
-      <div className="form-preview" style={colorVars(draft.color)} aria-hidden="true">
+      <div className="form-preview" aria-hidden="true">
         <span className="form-preview-icon">
-          <Glyph icon={draft.icon} size={25} strokeWidth={2} />
+          <Glyph icon={draft.icon} size={22} strokeWidth={2} />
         </span>
         <div className="form-preview-text">
-          <span className="form-preview-label">A quick look</span>
+          <span className="form-preview-label">Counter</span>
           <span className="form-preview-name">{draft.name.trim() || 'Your new counter'}</span>
         </div>
         <span className="form-preview-chip">
           <span className="live-dot" aria-hidden="true" />
-          Live timer
+          Live
         </span>
       </div>
 
       <label className="field">
-        <span className="field-label">
-          <PenLine size={14} aria-hidden="true" />
-          Name
-        </span>
+        <span className="field-label">Name</span>
         <input
           className={cx('text-input', errors.name && 'has-error')}
           type="text"
@@ -164,7 +156,7 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
             onChange({ name: e.target.value.slice(0, 40) });
             clearError('name');
           }}
-          placeholder="e.g. Alcohol, Late-night scrolling…"
+          placeholder="e.g. Alcohol, Late-night scrolling"
           maxLength={40}
           autoComplete="off"
           autoCapitalize="words"
@@ -252,7 +244,6 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
 
       <label className="field">
         <span className="field-label">
-          <Quote size={14} aria-hidden="true" />
           Your why <span className="field-optional">optional</span>
         </span>
         <textarea
@@ -269,42 +260,6 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
           <span>{draft.why.length}/200</span>
         </span>
       </label>
-
-      {previewWhy && (
-        <div className="why-preview" style={{ borderColor: palette.mist }}>
-          <Quote size={14} aria-hidden="true" />
-          <p>&ldquo;{previewWhy}&rdquo;</p>
-        </div>
-      )}
-
-      <fieldset className="field picker-field">
-        <legend className="field-label">Colour</legend>
-        <div className="swatch-grid" role="radiogroup" aria-label="Colour">
-          {COLOR_KEYS.map((key) => {
-            const p = paletteFor(key);
-            const selected = draft.color === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                aria-label={p.label}
-                className={cx('swatch', selected && 'is-selected')}
-                style={{ '--swatch': p.base, '--swatch-soft': p.soft } as CSSProperties}
-                onClick={() => onChange({ color: key })}
-              >
-                <span className="swatch-dot" style={{ background: `linear-gradient(145deg, ${p.base}, ${p.dark})` }} />
-                {selected && (
-                  <svg viewBox="0 0 12 12" className="swatch-check" aria-hidden="true">
-                    <path d="M2.5 6.2 5 8.6l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
 
       <fieldset className="field picker-field">
         <legend className="field-label">Icon</legend>

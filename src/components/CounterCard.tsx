@@ -1,7 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { Counter } from '../types';
-import { colorVars } from '../data/colors';
 import { formatDate } from '../lib/format';
 import { elapsedMs, milestoneStatus, pad2, parseTime, splitDuration, formatTimeLeft } from '../lib/time';
 import { cx } from '../lib/utils';
@@ -11,12 +10,11 @@ interface CounterCardProps {
   counter: Counter;
   now: number;
   onOpen?: () => void;
-  index?: number;
   /** Render as a decorative, non-interactive card (used in previews). */
   interactive?: boolean;
 }
 
-export function CounterCard({ counter, now, onOpen, index = 0, interactive = true }: CounterCardProps) {
+export function CounterCard({ counter, now, onOpen, interactive = true }: CounterCardProps) {
   const startedAtMs = parseTime(counter.startedAt);
   const elapsed = elapsedMs(counter.startedAt, now);
   const parts = splitDuration(elapsed);
@@ -91,18 +89,16 @@ export function CounterCard({ counter, now, onOpen, index = 0, interactive = tru
     </>
   );
 
-  const style = { ...colorVars(counter.color), '--stagger': index } as CSSProperties;
-
   if (!interactive) {
     return (
-      <div className="counter-card is-static" style={style} aria-hidden="true">
+      <div className="counter-card is-static" aria-hidden="true">
         {inner}
       </div>
     );
   }
 
   return (
-    <button type="button" className="counter-card" style={style} onClick={onOpen} aria-label={ariaLabel}>
+    <button type="button" className="counter-card" onClick={onOpen} aria-label={ariaLabel}>
       {inner}
     </button>
   );
