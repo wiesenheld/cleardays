@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local tooling
+.DS_Store
+*.log
+.vite/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Native iOS generated artifacts (regenerate with `npx cap sync ios`)
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+ios/DerivedData/
