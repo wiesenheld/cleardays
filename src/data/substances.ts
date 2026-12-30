@@ -1,4 +1,5 @@
-import type { SubstanceTemplate } from '../types';
+import type { Counter, Language, SubstanceTemplate } from '../types';
+import { getLanguage } from '../i18n';
 
 export const SUBSTANCES: SubstanceTemplate[] = [
   {
@@ -92,7 +93,97 @@ export function findSubstance(id?: string): SubstanceTemplate | undefined {
   return SUBSTANCES.find((s) => s.id === id);
 }
 
-export const CATEGORY_LABELS: Record<SubstanceTemplate['category'], string> = {
-  substance: 'Substances',
-  habit: 'Habits & behaviours',
+const SUBSTANCE_NAMES: Record<Language, Record<string, string>> = {
+  en: {
+    alcohol: 'Alcohol',
+    nicotine: 'Nicotine',
+    vaping: 'Vaping',
+    cannabis: 'Cannabis',
+    cocaine: 'Cocaine',
+    opioids: 'Opioids',
+    benzodiazepines: 'Benzodiazepines',
+    gambling: 'Gambling',
+    pornography: 'Pornography',
+    caffeine: 'Caffeine',
+    sugar: 'Sugar',
+    'social-media': 'Social media',
+  },
+  de: {
+    alcohol: 'Alkohol',
+    nicotine: 'Nikotin',
+    vaping: 'Dampfen',
+    cannabis: 'Cannabis',
+    cocaine: 'Kokain',
+    opioids: 'Opioide',
+    benzodiazepines: 'Benzodiazepine',
+    gambling: 'Glücksspiel',
+    pornography: 'Pornografie',
+    caffeine: 'Koffein',
+    sugar: 'Zucker',
+    'social-media': 'Soziale Medien',
+  },
+  fr: {
+    alcohol: 'Alcool',
+    nicotine: 'Nicotine',
+    vaping: 'Vapotage',
+    cannabis: 'Cannabis',
+    cocaine: 'Cocaïne',
+    opioids: 'Opioïdes',
+    benzodiazepines: 'Benzodiazépines',
+    gambling: 'Jeux d’argent',
+    pornography: 'Pornographie',
+    caffeine: 'Caféine',
+    sugar: 'Sucre',
+    'social-media': 'Réseaux sociaux',
+  },
 };
+
+const CATEGORY_TEXT: Record<Language, Record<SubstanceTemplate['category'], string>> = {
+  en: {
+    substance: 'Substances',
+    habit: 'Habits & behaviours',
+  },
+  de: {
+    substance: 'Substanzen',
+    habit: 'Gewohnheiten & Verhalten',
+  },
+  fr: {
+    substance: 'Substances',
+    habit: 'Habitudes & comportements',
+  },
+};
+
+/** Localised template name for the active (or given) language. */
+export function substanceName(
+  templateOrId: SubstanceTemplate | string,
+  lang: Language = getLanguage(),
+): string {
+  const template = typeof templateOrId === 'string' ? findSubstance(templateOrId) : templateOrId;
+  if (!template) return typeof templateOrId === 'string' ? templateOrId : templateOrId.name;
+  return SUBSTANCE_NAMES[lang][template.id] ?? template.name;
+}
+
+export function categoryLabel(
+  category: SubstanceTemplate['category'],
+  lang: Language = getLanguage(),
+): string {
+  return CATEGORY_TEXT[lang][category];
+}
+
+function templateMatchesName(templateId: string, name: string): boolean {
+  return Object.values(SUBSTANCE_NAMES).some((names) => names[templateId] === name);
+}
+
+/**
+ * Display name for a counter. Built-in counters follow the active language
+ * unless the user gave them a personal name.
+ */
+export function displayCounterName(
+  counter: Pick<Counter, 'name' | 'substanceId'>,
+  lang: Language = getLanguage(),
+): string {
+  if (!counter.substanceId) return counter.name;
+  const template = findSubstance(counter.substanceId);
+  if (!template || !templateMatchesName(template.id, counter.name)) return counter.name;
+  return substanceName(template, lang);
+}

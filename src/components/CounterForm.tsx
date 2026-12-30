@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { CalendarDays, Coins, Wallet } from 'lucide-react';
 import type { ColorKey, Counter, IconKey, SubstanceTemplate } from '../types';
-import { MILESTONES } from '../data/milestones';
+import { MILESTONES, milestoneText } from '../data/milestones';
+import { displayCounterName, substanceName } from '../data/substances';
 import { formatDate, formatMoney } from '../lib/format';
 import { fromLocalInput, toLocalInput } from '../lib/time';
 import { cx } from '../lib/utils';
-import { Glyph, ICON_KEYS } from './Icons';
+import { t } from '../i18n';
+import { Glyph, ICON_KEYS, iconLabel } from './Icons';
 
 export const COUNTER_FORM_ID = 'counter-form';
 
@@ -20,7 +22,7 @@ export interface CounterDraft {
 
 export function draftFromTemplate(template?: SubstanceTemplate): CounterDraft {
   return {
-    name: template?.name ?? '',
+    name: template ? substanceName(template) : '',
     icon: template?.icon ?? 'sparkles',
     color: template?.color ?? 'pine',
     startedAtMs: Date.now(),
@@ -31,7 +33,7 @@ export function draftFromTemplate(template?: SubstanceTemplate): CounterDraft {
 
 export function draftFromCounter(counter: Counter): CounterDraft {
   return {
-    name: counter.name,
+    name: displayCounterName(counter),
     icon: counter.icon,
     color: counter.color,
     startedAtMs: new Date(counter.startedAt).getTime(),
@@ -55,15 +57,15 @@ export function validateDraft(
 ): { errors: Partial<Record<'name' | 'startedAt' | 'dailySpend', string>>; result?: CounterFormResult } {
   const errors: Partial<Record<'name' | 'startedAt' | 'dailySpend', string>> = {};
   const name = draft.name.trim();
-  if (!name) errors.name = 'Give this counter a name.';
-  if (!Number.isFinite(draft.startedAtMs)) errors.startedAt = 'Choose a valid date and time.';
-  else if (draft.startedAtMs > now + 60_000) errors.startedAt = 'The start time can’t be in the future.';
+  if (!name) errors.name = t('form.errorName');
+  if (!Number.isFinite(draft.startedAtMs)) errors.startedAt = t('form.errorStart');
+  else if (draft.startedAtMs > now + 60_000) errors.startedAt = t('form.errorFuture');
 
   const spendText = draft.dailySpend.trim().replace(',', '.');
   let dailySpend: number | undefined;
   if (spendText) {
     const parsed = Number(spendText);
-    if (!Number.isFinite(parsed) || parsed < 0) errors.dailySpend = 'Enter a positive amount, or leave this blank.';
+    if (!Number.isFinite(parsed) || parsed < 0) errors.dailySpend = t('form.errorSpend');
     else if (parsed > 0) dailySpend = Math.round(parsed * 100) / 100;
   }
 
@@ -136,17 +138,17 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
           <Glyph icon={draft.icon} size={22} strokeWidth={2} />
         </span>
         <div className="form-preview-text">
-          <span className="form-preview-label">Counter</span>
-          <span className="form-preview-name">{draft.name.trim() || 'Your new counter'}</span>
+          <span className="form-preview-label">{t('form.counterLabel')}</span>
+          <span className="form-preview-name">{draft.name.trim() || t('form.newCounterName')}</span>
         </div>
         <span className="form-preview-chip">
           <span className="live-dot" aria-hidden="true" />
-          Live
+          {t('form.live')}
         </span>
       </div>
 
       <label className="field">
-        <span className="field-label">Name</span>
+        <span className="field-label">{t('form.name')}</span>
         <input
           className={cx('text-input', errors.name && 'has-error')}
           type="text"
@@ -156,7 +158,7 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
             onChange({ name: e.target.value.slice(0, 40) });
             clearError('name');
           }}
-          placeholder="e.g. Alcohol, Late-night scrolling"
+          placeholder={t('form.namePlaceholder')}
           maxLength={40}
           autoComplete="off"
           autoCapitalize="words"
@@ -175,7 +177,7 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
       <label className="field">
         <span className="field-label">
           <CalendarDays size={14} aria-hidden="true" />
-          Clear since
+          {t('form.clearSince')}
         </span>
         <input
           className={cx('text-input', errors.startedAt && 'has-error')}
@@ -194,8 +196,8 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
         ) : (
           <span className="field-hint" id="counter-start-hint">
             {Number.isFinite(draft.startedAtMs)
-              ? `Your clock counts up from ${formatDate(draft.startedAtMs, 'long')}.`
-              : 'Choose the moment this chapter began.'}
+              ? t('form.startHint', { date: formatDate(draft.startedAtMs, 'long') })
+              : t('form.startHintEmpty')}
           </span>
         )}
       </label>
@@ -203,7 +205,7 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
       <label className="field">
         <span className="field-label">
           <Wallet size={14} aria-hidden="true" />
-          Daily spend <span className="field-optional">optional</span>
+          {t('form.dailySpend')} <span className="field-optional">{t('common.optionalFem')}</span>
         </span>
         <span className={cx('money-input', errors.dailySpend && 'has-error')}>
           <span className="money-prefix" aria-hidden="true">
@@ -232,19 +234,21 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
         ) : spendPreview ? (
           <span className="spend-preview" id="counter-spend-hint">
             <Coins size={13} aria-hidden="true" />
-            That&rsquo;s about {formatMoney(spendPreview.month, currency)} a month, or {formatMoney(spendPreview.year, currency)} a
-            year.
+            {t('form.spendPreview', {
+              month: formatMoney(spendPreview.month, currency),
+              year: formatMoney(spendPreview.year, currency),
+            })}
           </span>
         ) : (
           <span className="field-hint" id="counter-spend-hint">
-            A rough guess is fine. We&rsquo;ll show what you&rsquo;re keeping.
+            {t('form.spendHint')}
           </span>
         )}
       </label>
 
       <label className="field">
         <span className="field-label">
-          Your why <span className="field-optional">optional</span>
+          {t('form.yourWhy')} <span className="field-optional">{t('common.optionalFem')}</span>
         </span>
         <textarea
           className="text-input text-area"
@@ -252,18 +256,18 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
           rows={2}
           value={draft.why}
           onChange={(e) => onChange({ why: e.target.value.slice(0, 200) })}
-          placeholder="What are you saying yes to?"
+          placeholder={t('form.whyPlaceholder')}
           maxLength={200}
         />
         <span className="field-hint field-hint-row">
-          <span>A sentence to return to on the hard days.</span>
+          <span>{t('form.whyHint')}</span>
           <span>{draft.why.length}/200</span>
         </span>
       </label>
 
       <fieldset className="field picker-field">
-        <legend className="field-label">Icon</legend>
-        <div className="icon-grid" role="radiogroup" aria-label="Icon">
+        <legend className="field-label">{t('form.icon')}</legend>
+        <div className="icon-grid" role="radiogroup" aria-label={t('form.icon')}>
           {ICON_KEYS.map((key) => {
             const selected = draft.icon === key;
             return (
@@ -272,7 +276,7 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                aria-label={key}
+                aria-label={iconLabel(key)}
                 className={cx('icon-choice', selected && 'is-selected')}
                 onClick={() => onChange({ icon: key })}
               >
@@ -284,7 +288,7 @@ export function CounterForm({ draft, onChange, onSubmit, currency, autoFocusName
       </fieldset>
 
       <p className="form-next-mile">
-        First milestone: <strong>{MILESTONES[0].label}</strong>
+        {t('form.firstMilestone')} <strong>{milestoneText(MILESTONES[0]).label}</strong>
       </p>
     </form>
   );

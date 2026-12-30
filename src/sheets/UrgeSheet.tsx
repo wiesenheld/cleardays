@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { GlassWater, MapPin, MessageCircle, Pause, Play, Quote } from 'lucide-react';
 import type { Counter } from '../types';
+import { displayCounterName } from '../data/substances';
 import { cx } from '../lib/utils';
+import { t } from '../i18n';
 import { Sheet } from '../components/Sheet';
 
 interface UrgeSheetProps {
@@ -13,29 +15,30 @@ interface UrgeSheetProps {
 type Phase = 'in' | 'hold' | 'out';
 
 const CYCLE_MS = 14_000;
-const PHASE_COPY: Record<Phase, { label: string; hint: string }> = {
-  in: { label: 'Breathe in', hint: 'Slowly, through your nose' },
-  hold: { label: 'Hold gently', hint: 'Let your shoulders drop' },
-  out: { label: 'Breathe out', hint: 'Longer than the inhale' },
+
+const PHASE_KEYS: Record<Phase, { label: 'urge.breathIn' | 'urge.hold' | 'urge.breathOut'; hint: 'urge.breathInHint' | 'urge.holdHint' | 'urge.breathOutHint' }> = {
+  in: { label: 'urge.breathIn', hint: 'urge.breathInHint' },
+  hold: { label: 'urge.hold', hint: 'urge.holdHint' },
+  out: { label: 'urge.breathOut', hint: 'urge.breathOutHint' },
 };
 
 const GROUND_TIPS = [
   {
     icon: MapPin,
-    title: 'Change your scene',
-    copy: 'Step outside or into another room for five minutes.',
+    title: 'urge.tipSceneTitle',
+    copy: 'urge.tipSceneCopy',
   },
   {
     icon: GlassWater,
-    title: 'Reach for water',
-    copy: 'Pour a glass slowly. Drink it with your full attention.',
+    title: 'urge.tipWaterTitle',
+    copy: 'urge.tipWaterCopy',
   },
   {
     icon: MessageCircle,
-    title: 'Tell someone',
-    copy: 'Send one honest message to a person you trust.',
+    title: 'urge.tipTellTitle',
+    copy: 'urge.tipTellCopy',
   },
-];
+] as const;
 
 export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
   const [running, setRunning] = useState(false);
@@ -55,8 +58,8 @@ export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
     startRef.current = performance.now();
     setPhase('in');
     const id = window.setInterval(() => {
-      const t = (performance.now() - startRef.current) % CYCLE_MS;
-      const next: Phase = t < 4000 ? 'in' : t < 8000 ? 'hold' : 'out';
+      const elapsed = (performance.now() - startRef.current) % CYCLE_MS;
+      const next: Phase = elapsed < 4000 ? 'in' : elapsed < 8000 ? 'hold' : 'out';
       setPhase((prev) => (prev === next ? prev : next));
     }, 100);
     return () => window.clearInterval(id);
@@ -72,25 +75,25 @@ export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
     }
   };
 
-  const copy = running ? PHASE_COPY[phase] : { label: 'Take a pause', hint: 'Let your breath lead the way' };
+  const copy = running
+    ? { label: t(PHASE_KEYS[phase].label), hint: t(PHASE_KEYS[phase].hint) }
+    : { label: t('urge.pauseTitle'), hint: t('urge.pauseHint') };
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      eyebrow="Urge toolkit"
-      title="Ride the wave."
+      eyebrow={t('urge.eyebrow')}
+      title={t('urge.title')}
       footer={
         <button type="button" className="btn btn-soft btn-block" onClick={onClose}>
-          I&rsquo;m okay for now
+          {t('urge.done')}
         </button>
       }
     >
-      <p className="sheet-lead">
-        Urges rise, peak, and pass. You don&rsquo;t have to fight this one — you only have to wait it out.
-      </p>
+      <p className="sheet-lead">{t('urge.lead')}</p>
 
-      <section className="breath-card" aria-label="Guided breathing">
+      <section className="breath-card" aria-label={t('urge.guidedAria')}>
         <div className={cx('breath-stage', running && 'is-running')}>
           <span className="breath-ring ring-one" aria-hidden="true" />
           <span className="breath-ring ring-two" aria-hidden="true" />
@@ -107,21 +110,21 @@ export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
             {running ? (
               <>
                 <Pause size={15} strokeWidth={2.4} aria-hidden="true" />
-                Pause
+                {t('urge.pause')}
               </>
             ) : (
               <>
                 <Play size={15} strokeWidth={2.4} aria-hidden="true" />
-                Start breathing
+                {t('urge.start')}
               </>
             )}
           </button>
-          <span className="breath-pattern">4 in · 4 hold · 6 out</span>
+          <span className="breath-pattern">{t('urge.pattern')}</span>
         </div>
       </section>
 
-      <section className="ground-section" aria-label="Things that help right now">
-        <h3 className="mini-heading">While you breathe</h3>
+      <section className="ground-section" aria-label={t('urge.helpAria')}>
+        <h3 className="mini-heading">{t('urge.helpTitle')}</h3>
         <ul className="ground-list">
           {GROUND_TIPS.map((tip) => {
             const Icon = tip.icon;
@@ -131,8 +134,8 @@ export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
                   <Icon size={18} strokeWidth={2} />
                 </span>
                 <div>
-                  <p className="ground-title">{tip.title}</p>
-                  <p className="ground-copy">{tip.copy}</p>
+                  <p className="ground-title">{t(tip.title)}</p>
+                  <p className="ground-copy">{t(tip.copy)}</p>
                 </div>
               </li>
             );
@@ -145,13 +148,15 @@ export function UrgeSheet({ open, onClose, counter }: UrgeSheetProps) {
         <p>
           {counter?.why ? (
             <>
-              <span className="urge-why-label">Your why · {counter.name}</span>
+              <span className="urge-why-label">
+                {t('urge.whyLabel', { name: displayCounterName(counter) })}
+              </span>
               &ldquo;{counter.why}&rdquo;
             </>
           ) : (
             <>
-              <span className="urge-why-label">A gentle reminder</span>
-              This feeling is loud, but it is not permanent. You are allowed to simply let it pass.
+              <span className="urge-why-label">{t('urge.reminderLabel')}</span>
+              {t('urge.reminder')}
             </>
           )}
         </p>

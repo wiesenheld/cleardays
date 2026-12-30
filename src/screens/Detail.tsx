@@ -13,10 +13,11 @@ import {
   Waves,
 } from 'lucide-react';
 import type { Counter } from '../types';
-import { MILESTONES } from '../data/milestones';
+import { MILESTONES, milestoneText } from '../data/milestones';
+import { displayCounterName } from '../data/substances';
 import { navigate } from '../hooks/useRoute';
 import { useNow } from '../hooks/useNow';
-import { savedAmount } from '../lib/format';
+import { formatShortSpan, savedAmount } from '../lib/format';
 import { longestStreakMs } from '../lib/state';
 import {
   DAY_MS,
@@ -28,6 +29,7 @@ import {
   splitDuration,
 } from '../lib/time';
 import { cx } from '../lib/utils';
+import { getLocale, t, tn } from '../i18n';
 import { Glyph } from '../components/Icons';
 import { ConfirmSheet } from '../sheets/ConfirmSheet';
 import { EditCounterSheet } from '../sheets/EditCounterSheet';
@@ -43,19 +45,9 @@ interface DetailProps {
   onToast: (message: string) => void;
 }
 
-function shortSpan(ms: number): string {
-  const totalMinutes = Math.max(0, Math.floor(ms / 60_000));
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = totalMinutes % 60;
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  return `${minutes}m`;
-}
-
 function formatMoneyCompact(amount: number, currency: string): string {
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(getLocale(), {
       style: 'currency',
       currency,
       minimumFractionDigits: 0,
@@ -63,7 +55,7 @@ function formatMoneyCompact(amount: number, currency: string): string {
       notation: amount >= 100_000 ? 'compact' : 'standard',
     }).format(amount);
   } catch {
-    return `$${Math.round(amount).toLocaleString()}`;
+    return `$${Math.round(amount).toLocaleString(getLocale())}`;
   }
 }
 
@@ -108,15 +100,16 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
         <span className="empty-icon" aria-hidden="true">
           <Waves size={26} strokeWidth={1.9} />
         </span>
-        <h1>This counter has drifted off.</h1>
-        <p>It may have been removed. Your other clocks are still running.</p>
+        <h1>{t('detail.missingTitle')}</h1>
+        <p>{t('detail.missingBody')}</p>
         <button type="button" className="btn btn-primary" onClick={() => navigate('/home')}>
-          Back to Today
+          {t('detail.backHome')}
         </button>
       </main>
     );
   }
 
+  const name = displayCounterName(counter);
   const startedAtMs = parseTime(counter.startedAt);
   const elapsed = elapsedMs(counter.startedAt, now);
   const parts = splitDuration(elapsed);
@@ -126,7 +119,7 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
   const currentIsBest = elapsed > 0 && elapsed >= best;
   const startYear = new Date(startedAtMs).getFullYear();
   const nowYear = new Date(now).getFullYear();
-  const sinceLabel = new Intl.DateTimeFormat(undefined, {
+  const sinceLabel = new Intl.DateTimeFormat(getLocale(), {
     month: 'long',
     day: 'numeric',
     ...(startYear === nowYear ? {} : { year: 'numeric' }),
@@ -135,7 +128,7 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
   const resetClock = (note: string) => {
     onReset(counter.id, note);
     setResetOpen(false);
-    onToast('A new chapter begins now. Be gentle with yourself.');
+    onToast(t('detail.resetToast'));
   };
 
   const removeCounter = () => {
@@ -146,15 +139,15 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
   return (
     <main className="detail-screen">
       <div className="detail-topbar">
-        <button type="button" className="nav-btn" onClick={() => navigate('/home')} aria-label="Back to Today">
+        <button type="button" className="nav-btn" onClick={() => navigate('/home')} aria-label={t('detail.backHome')}>
           <ChevronLeft size={24} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <span className="detail-topbar-label">Counter</span>
+        <span className="detail-topbar-label">{t('detail.topbar')}</span>
         <button
           type="button"
           className="nav-btn"
           onClick={() => setEditOpen(true)}
-          aria-label={`Edit ${counter.name}`}
+          aria-label={t('detail.editAria', { name })}
         >
           <Pencil size={18} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -165,64 +158,71 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
           <span className="detail-icon" aria-hidden="true">
             <Glyph icon={counter.icon} size={28} strokeWidth={2} />
           </span>
-          <h1 className="detail-title">{counter.name}</h1>
-          <p className="detail-sub">Clear since {sinceLabel}</p>
+          <h1 className="detail-title">{name}</h1>
+          <p className="detail-sub">{t('counter.clearSince', { date: sinceLabel })}</p>
         </div>
 
         <div className="detail-timer-card">
           <div
             className="detail-timer"
             role="timer"
-            aria-label={`${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes, ${parts.seconds} seconds clear`}
+            aria-label={t('detail.timerAria', {
+              days: parts.days,
+              dayWord: tn('unit.dayOne', 'unit.dayOther', parts.days),
+              hours: parts.hours,
+              minutes: parts.minutes,
+              seconds: parts.seconds,
+            })}
           >
             <div className="dt-unit dt-days">
               <span className={cx('dt-num', parts.days >= 1000 && 'is-long')}>{parts.days}</span>
-              <span className="dt-label">{parts.days === 1 ? 'day' : 'days'}</span>
+              <span className="dt-label">{tn('unit.dayOne', 'unit.dayOther', parts.days)}</span>
             </div>
             <div className="dt-unit">
               <span className="dt-num">{pad2(parts.hours)}</span>
-              <span className="dt-label">hours</span>
+              <span className="dt-label">{t('detail.timerHours')}</span>
             </div>
             <div className="dt-unit">
               <span className="dt-num">{pad2(parts.minutes)}</span>
-              <span className="dt-label">min</span>
+              <span className="dt-label">{t('detail.timerMin')}</span>
             </div>
             <div className="dt-unit">
               <span className="dt-num">{pad2(parts.seconds)}</span>
-              <span className="dt-label">sec</span>
+              <span className="dt-label">{t('detail.timerSec')}</span>
             </div>
           </div>
           <p className="detail-hero-foot">
             <span className="hero-pulse" aria-hidden="true" />
-            Counting every second
+            {t('detail.counting')}
           </p>
         </div>
       </section>
 
       <div className="detail-content">
-        <section className="next-card" aria-label="Next milestone">
+        <section className="next-card" aria-label={t('detail.nextAria')}>
           <ProgressRing progress={mile.progress}>
             {mile.next ? `${Math.round(mile.progress * 100)}%` : '100%'}
           </ProgressRing>
           <div className="next-copy">
-            <p className="eyebrow">{mile.next ? 'Next milestone' : 'Milestones'}</p>
+            <p className="eyebrow">{mile.next ? t('detail.nextAria') : t('detail.milestonesEyebrow')}</p>
             {mile.next ? (
               <>
-                <h2 className="next-title">{mile.next.label}</h2>
+                <h2 className="next-title">{milestoneText(mile.next).label}</h2>
                 <p className="next-sub">
-                  <strong>{formatTimeLeft(mile.remainingMs)}</strong> to go
+                  <strong>{formatTimeLeft(mile.remainingMs)}</strong>
+                  {t('counter.toGoSuffix')}
                   {mile.nextAt ? (
                     <>
                       {' '}·{' '}
-                      {new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(mile.nextAt)}
+                      {new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric' }).format(mile.nextAt)}
                     </>
                   ) : null}
                 </p>
               </>
             ) : (
               <>
-                <h2 className="next-title">Every milestone earned.</h2>
-                <p className="next-sub">Keep going — you&rsquo;re writing your own map now.</p>
+                <h2 className="next-title">{t('detail.allEarnedTitle')}</h2>
+                <p className="next-sub">{t('detail.allEarnedSub')}</p>
               </>
             )}
           </div>
@@ -234,8 +234,8 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
               <Waves size={20} strokeWidth={2} />
             </span>
             <span className="urge-card-copy">
-              <span className="urge-card-title">Riding an urge?</span>
-              <span className="urge-card-sub">Take a slow breath</span>
+              <span className="urge-card-title">{t('detail.urgeTitle')}</span>
+              <span className="urge-card-sub">{t('detail.urgeSub')}</span>
             </span>
             <ChevronRight size={18} strokeWidth={2.1} className="urge-card-arrow" aria-hidden="true" />
           </button>
@@ -246,28 +246,28 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
             <span className="stat-icon" aria-hidden="true">
               <Flame size={16} strokeWidth={2.1} />
             </span>
-            <span className="stat-label">Longest streak</span>
-            <span className="stat-value">{shortSpan(best)}</span>
-            <span className="stat-foot">
-              {currentIsBest ? 'Your longest chapter yet.' : 'Your personal best so far.'}
-            </span>
+            <span className="stat-label">{t('detail.longestStreak')}</span>
+            <span className="stat-value">{formatShortSpan(best)}</span>
+            <span className="stat-foot">{currentIsBest ? t('detail.bestCurrent') : t('detail.bestPast')}</span>
           </div>
           <div className="stat-tile">
             <span className="stat-icon" aria-hidden="true">
               <PiggyBank size={16} strokeWidth={2.1} />
             </span>
-            <span className="stat-label">Money kept</span>
+            <span className="stat-label">{t('detail.moneyKept')}</span>
             {counter.dailySpend ? (
               <>
                 <span className="stat-value">{formatMoneyCompact(saved, currency)}</span>
-                <span className="stat-foot">About {formatMoneyCompact(counter.dailySpend, currency)} a day not spent.</span>
+                <span className="stat-foot">
+                  {t('detail.perDay', { amount: formatMoneyCompact(counter.dailySpend, currency) })}
+                </span>
               </>
             ) : (
               <>
-                <span className="stat-value is-muted">Not set</span>
+                <span className="stat-value is-muted">{t('detail.notSet')}</span>
                 <button type="button" className="stat-link" onClick={() => setEditOpen(true)}>
                   <Plus size={13} strokeWidth={2.4} aria-hidden="true" />
-                  Add daily spend
+                  {t('detail.addSpend')}
                 </button>
               </>
             )}
@@ -275,13 +275,13 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
         </div>
 
         {counter.why ? (
-          <section className="why-card" aria-label="Your why">
+          <section className="why-card" aria-label={t('detail.yourWhy')}>
             <div className="why-card-head">
               <Quote size={15} strokeWidth={2.2} className="why-mark" aria-hidden="true" />
-              <p className="eyebrow">Your why</p>
+              <p className="eyebrow">{t('detail.yourWhy')}</p>
               <button type="button" className="why-edit" onClick={() => setEditOpen(true)}>
                 <Pencil size={12} strokeWidth={2.2} aria-hidden="true" />
-                Edit
+                {t('common.edit')}
               </button>
             </div>
             <p className="why-text">&ldquo;{counter.why}&rdquo;</p>
@@ -292,8 +292,8 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
               <Quote size={17} strokeWidth={2} />
             </span>
             <span className="why-empty-copy">
-              <span className="why-empty-title">Add your why</span>
-              <span className="why-empty-sub">A sentence to return to on the hard days.</span>
+              <span className="why-empty-title">{t('detail.addWhy')}</span>
+              <span className="why-empty-sub">{t('form.whyHint')}</span>
             </span>
             <Plus size={17} strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -303,53 +303,55 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
           <div className="section-row section-row-tight">
             <div>
               <h2 id="milestones-heading" className="section-title section-title-small">
-                Milestones
+                {t('detail.milestones')}
               </h2>
-              <p className="section-sub">
-                {mile.reached.length} of {MILESTONES.length} earned
-              </p>
+              <p className="section-sub">{t('detail.earnedCount', { reached: mile.reached.length, total: MILESTONES.length })}</p>
             </div>
           </div>
-          <div className="milestone-rail" role="list" aria-label="Milestones">
+          <div className="milestone-rail" role="list" aria-label={t('detail.milestones')}>
             {MILESTONES.map((m) => {
               const reached = elapsed >= m.ms;
               const isNext = mile.next?.id === m.id;
+              const text = milestoneText(m);
               return (
                 <div
                   key={m.id}
                   role="listitem"
                   className={cx('ms-item', reached && 'is-reached', isNext && 'is-next')}
-                  aria-label={`${m.label}: ${reached ? 'earned' : isNext ? 'next milestone' : 'not yet reached'}`}
+                  aria-label={t('detail.milestoneAria', {
+                    label: text.label,
+                    status: reached ? t('detail.msEarned') : isNext ? t('detail.msNext') : t('detail.msNotYet'),
+                  })}
                 >
                   <span className="ms-medal" aria-hidden="true">
-                    <span className="ms-short">{m.short}</span>
+                    <span className="ms-short">{text.short}</span>
                     {reached && (
                       <span className="ms-check">
                         <Check size={9} strokeWidth={3.2} />
                       </span>
                     )}
                   </span>
-                  <span className="ms-name">{m.label}</span>
+                  <span className="ms-name">{text.label}</span>
                 </div>
               );
             })}
           </div>
         </section>
 
-        <section className="detail-foot-actions" aria-label="Reset counter">
+        <section className="detail-foot-actions" aria-label={t('detail.resetAria')}>
           <button type="button" className="text-action" onClick={() => setResetOpen(true)}>
             <RotateCcw size={15} strokeWidth={2.2} aria-hidden="true" />
-            Start a new chapter
+            {t('detail.newChapter')}
           </button>
-          <p className="detail-foot-note">
-            A reset starts your clock from now and saves this chapter to your Journey. No shame — just a fresh page.
-          </p>
+          <p className="detail-foot-note">{t('detail.resetNote')}</p>
         </section>
 
         <p className="detail-started">
           <span className="live-dot" aria-hidden="true" />
-          Clock started {sinceLabel} · {Math.floor(elapsed / DAY_MS)} clear{' '}
-          {Math.floor(elapsed / DAY_MS) === 1 ? 'day' : 'days'} and counting
+          {t('detail.started', {
+            date: sinceLabel,
+            clearDays: tn('detail.clearDayOne', 'detail.clearDayOther', Math.floor(elapsed / DAY_MS)),
+          })}
         </p>
       </div>
 
@@ -370,17 +372,18 @@ export function Detail({ counter, currency, onSave, onReset, onDelete, onToast }
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
         onConfirm={removeCounter}
-        title={`Remove ${counter.name}?`}
+        title={t('detail.removeTitle', { name })}
         description={
           <>
             <p>
-              This deletes the <strong>{counter.name}</strong> clock, its milestones and its past chapters from this
-              device.
+              {t('detail.removePrefix')}
+              <strong>{name}</strong>
+              {t('detail.removeSuffix')}
             </p>
-            <p>This can&rsquo;t be undone.</p>
+            <p>{t('common.undoable')}</p>
           </>
         }
-        confirmLabel="Remove counter"
+        confirmLabel={t('detail.removeCta')}
         icon={<Trash2 size={22} strokeWidth={2} aria-hidden="true" />}
       />
     </main>

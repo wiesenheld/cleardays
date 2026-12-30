@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Sheet } from '../components/Sheet';
+import { t } from '../i18n';
 
 interface ConfirmSheetProps {
   open: boolean;
@@ -21,8 +22,8 @@ export function ConfirmSheet({
   title,
   description,
   confirmLabel,
-  cancelLabel = 'Never mind',
-  eyebrow = 'Confirm',
+  cancelLabel,
+  eyebrow,
   tone = 'danger',
   icon,
 }: ConfirmSheetProps) {
@@ -30,7 +31,7 @@ export function ConfirmSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      eyebrow={eyebrow}
+      eyebrow={eyebrow ?? t('confirm.eyebrow')}
       title={title}
       footer={
         <div className="sheet-actions">
@@ -45,7 +46,7 @@ export function ConfirmSheet({
             {confirmLabel}
           </button>
           <button type="button" className="btn btn-ghost btn-block" onClick={onClose}>
-            {cancelLabel}
+            {cancelLabel ?? t('confirm.cancel')}
           </button>
         </div>
       }

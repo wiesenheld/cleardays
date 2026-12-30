@@ -3,6 +3,8 @@ import type { AppState, Counter, Settings } from './types';
 import { createDemoState, freshState, loadState, saveState } from './lib/state';
 import { dateKey } from './lib/time';
 import { uid } from './lib/utils';
+import { displayCounterName, substanceName } from './data/substances';
+import { setLanguage, t, tn } from './i18n';
 import { navigate, useRoute } from './hooks/useRoute';
 import { Onboarding, type OnboardingResult } from './screens/Onboarding';
 import { Home } from './screens/Home';
@@ -16,6 +18,16 @@ export default function App() {
   const [state, setState] = useState<AppState>(() => loadState() ?? freshState());
   const route = useRoute();
   const [toast, setToast] = useState<ToastData | null>(null);
+  const language = state.settings.language;
+
+  // Keep module-level translations in sync before children render.
+  setLanguage(language);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = t('meta.title');
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'));
+  }, [language]);
 
   useEffect(() => {
     saveState(state);
@@ -32,7 +44,7 @@ export default function App() {
     const counters: Counter[] = result.selections.map(({ template, startedAtMs }) => ({
       id: uid('counter'),
       substanceId: template.id,
-      name: template.name,
+      name: substanceName(template),
       icon: template.icon,
       color: template.color,
       startedAt: new Date(startedAtMs).toISOString(),
@@ -50,19 +62,17 @@ export default function App() {
       },
     }));
     navigate('/home', { replace: true });
-    showToast(
-      counters.length === 1 ? 'Your clock is running — welcome in.' : 'Your clocks are running — welcome in.',
-    );
+    showToast(tn('toast.clockOne', 'toast.clockOther', counters.length));
   };
 
   const loadDemo = () => {
-    setState(createDemoState());
+    setState(createDemoState(Date.now(), language));
     navigate('/home');
-    showToast('Sample journey loaded. Look around, then make it yours.');
+    showToast(t('toast.demoLoaded'));
   };
 
   const clearAll = () => {
-    setState(freshState());
+    setState(freshState(language));
     navigate('/home', { replace: true });
   };
 
@@ -73,12 +83,12 @@ export default function App() {
       if (prev.pledges[key]) return prev;
       return { ...prev, pledges: { ...prev.pledges, [key]: new Date(nowMs).toISOString() } };
     });
-    showToast('Pledge made. Just for today.');
+    showToast(t('toast.pledge'));
   };
 
   const addCounter = (counter: Counter) => {
     setState((prev) => ({ ...prev, counters: [counter, ...prev.counters] }));
-    showToast(`${counter.name} is now ticking.`);
+    showToast(t('toast.counterTicking', { name: displayCounterName(counter) }));
   };
 
   const saveCounter = (updated: Counter) => {
@@ -86,7 +96,7 @@ export default function App() {
       ...prev,
       counters: prev.counters.map((c) => (c.id === updated.id ? updated : c)),
     }));
-    showToast('Changes saved.');
+    showToast(t('toast.saved'));
   };
 
   const resetCounter = (id: string, note: string) => {
@@ -116,7 +126,7 @@ export default function App() {
 
   const deleteCounter = (id: string) => {
     setState((prev) => ({ ...prev, counters: prev.counters.filter((c) => c.id !== id) }));
-    showToast('Counter removed.');
+    showToast(t('toast.counterRemoved'));
   };
 
   const updateSettings = (patch: Partial<Settings>) => {
@@ -127,7 +137,7 @@ export default function App() {
     return (
       <div className="app-stage">
         <div className="app-frame is-onboarding">
-          <Onboarding onFinish={finishOnboarding} onDemo={loadDemo} />
+          <Onboarding onFinish={finishOnboarding} onDemo={loadDemo} onLanguageChange={(next) => updateSettings({ language: next })} />
         </div>
       </div>
     );

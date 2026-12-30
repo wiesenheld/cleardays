@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Sunrise } from 'lucide-react';
 import { cx } from '../lib/utils';
+import { t } from '../i18n';
 
 interface PledgeCardProps {
   pledgedToday: boolean;
@@ -27,34 +28,39 @@ export function PledgeCard({ pledgedToday, streak, onPledge }: PledgeCardProps) 
     timerRef.current = window.setTimeout(() => setBurst(false), 700);
   };
 
-  const streakLabel = streak >= 2 ? `${streak} days in a row` : streak === 1 ? 'One day at a time' : 'A fresh promise';
+  const streakLabel =
+    streak >= 2
+      ? t('pledge.streakMany', { count: streak })
+      : streak === 1
+        ? t('pledge.streakOne')
+        : t('pledge.streakFresh');
 
   return (
-    <section className={cx('pledge-card', pledgedToday && 'is-pledged')} aria-label="Daily pledge">
+    <section className={cx('pledge-card', pledgedToday && 'is-pledged')} aria-label={t('pledge.aria')}>
       <div className="pledge-top">
         <span className="pledge-kicker">
           <Sunrise size={15} strokeWidth={2.2} aria-hidden="true" />
-          Daily pledge
+          {t('pledge.kicker')}
         </span>
         <span className="pledge-streak">{streakLabel}</span>
       </div>
 
       <h2 className="pledge-title">
-        {pledgedToday ? 'Today’s promise is made.' : 'Just for today, I choose clear.'}
+        {pledgedToday ? t('pledge.titleDone') : t('pledge.titleOpen')}
       </h2>
 
       <div className="pledge-bottom">
         <p className="pledge-copy">
-          {pledgedToday ? 'Come back tomorrow to make it again.' : 'One small promise. One clear day.'}
+          {pledgedToday ? t('pledge.copyDone') : t('pledge.copyOpen')}
         </p>
         {pledgedToday ? (
           <span className="pledge-done">
             <Check size={14} strokeWidth={3} aria-hidden="true" />
-            Pledged
+            {t('pledge.done')}
           </span>
         ) : (
           <button type="button" className="pledge-btn" onClick={handlePledge}>
-            I&rsquo;m in
+            {t('pledge.cta')}
             <ArrowRight size={15} strokeWidth={2.5} aria-hidden="true" />
           </button>
         )}

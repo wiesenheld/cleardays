@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cx } from '../lib/utils';
+import { t } from '../i18n';
 
 interface SheetProps {
   open: boolean;
@@ -93,7 +94,7 @@ export function Sheet({ open, onClose, title, eyebrow, children, footer, panelCl
                 </h2>
               )}
             </div>
-            <button type="button" className="icon-btn sheet-close" onClick={onClose} aria-label="Close">
+            <button type="button" className="icon-btn sheet-close" onClick={onClose} aria-label={t('common.close')}>
               <X size={19} strokeWidth={2.2} />
             </button>
           </header>

@@ -1,5 +1,7 @@
-import type { AppState, ColorKey, Counter, IconKey, ResetEntry, Settings } from '../types';
+import type { AppState, ColorKey, Counter, IconKey, Language, ResetEntry, Settings } from '../types';
 import { COLOR_KEYS } from '../data/colors';
+import { substanceName } from '../data/substances';
+import { getLanguage, isLanguage } from '../i18n';
 import { addDays, DAY_MS, dateKey, HOUR_MS, MINUTE_MS, parseTime } from './time';
 
 export const STORAGE_KEY = 'cleardays.state.v1';
@@ -33,13 +35,55 @@ const ICON_KEYS: IconKey[] = [
   'sun',
 ];
 
-export function freshState(): AppState {
+export function freshState(language: Language = 'en'): AppState {
   return {
     counters: [],
-    settings: { onboarded: false, name: '', currency: 'USD', isDemo: false },
+    settings: { onboarded: false, name: '', currency: 'USD', isDemo: false, language },
     pledges: {},
   };
 }
+
+interface DemoCopy {
+  alcoholWhy: string;
+  alcoholSecondNote: string;
+  alcoholFirstNote: string;
+  nicotineWhy: string;
+  nicotineNote: string;
+  cannabisWhy: string;
+  cannabisNote: string;
+}
+
+const DEMO_COPY: Record<Language, DemoCopy> = {
+  en: {
+    alcoholWhy: 'Wake up clear-headed and be fully present for my daughter.',
+    alcoholSecondNote: 'I thought I could have just one. Now I know better.',
+    alcoholFirstNote: 'A wedding weekend taught me my limits. I was back on track the next morning.',
+    nicotineWhy: 'Breathe easier on morning runs and be free of the 6pm cravings.',
+    nicotineNote: 'A stressful deadline got the better of me. Trying again with more support this time.',
+    cannabisWhy: 'Think clearly and show up as myself.',
+    cannabisNote: 'Old friends, old habit. I know I can do this.',
+  },
+  de: {
+    alcoholWhy: 'Klar im Kopf aufwachen und ganz für meine Tochter da sein.',
+    alcoholSecondNote: 'Ich dachte, eins wäre okay. Jetzt weiß ich es besser.',
+    alcoholFirstNote:
+      'Ein Hochzeitswochenende hat mir meine Grenzen gezeigt. Am nächsten Morgen war ich wieder auf Kurs.',
+    nicotineWhy: 'Beim Morgenlauf leichter atmen und die Gier um 18 Uhr loswerden.',
+    nicotineNote: 'Eine stressige Deadline war stärker als ich. Diesmal versuche ich es mit mehr Unterstützung.',
+    cannabisWhy: 'Klar denken und als ich selbst auftreten.',
+    cannabisNote: 'Alte Freunde, alte Gewohnheit. Ich weiß, dass ich das kann.',
+  },
+  fr: {
+    alcoholWhy: 'Me réveiller les idées claires et être pleinement présent pour ma fille.',
+    alcoholSecondNote: 'Je pensais pouvoir m’arrêter à un seul verre. Maintenant je sais.',
+    alcoholFirstNote:
+      'Un week-end de mariage m’a montré mes limites. J’étais de retour sur la bonne voie dès le lendemain matin.',
+    nicotineWhy: 'Respirer plus facilement en courant le matin et être libéré des envies de 18 h.',
+    nicotineNote: 'Une échéance stressante a eu raison de moi. Je réessaie avec plus de soutien cette fois.',
+    cannabisWhy: 'Penser clairement et être pleinement moi-même.',
+    cannabisNote: 'Vieux amis, vieille habitude. Je sais que je peux y arriver.',
+  },
+};
 
 function iso(ms: number): string {
   return new Date(ms).toISOString();
@@ -49,7 +93,8 @@ function iso(ms: number): string {
  * A fully-formed sample journey so the app can be explored before entering
  * real data. Everything is calculated relative to "now" so timers always tick.
  */
-export function createDemoState(now: number = Date.now()): AppState {
+export function createDemoState(now: number = Date.now(), language: Language = getLanguage()): AppState {
+  const copy = DEMO_COPY[language];
   const alcoholStart = now - (47 * DAY_MS + 6 * HOUR_MS + 22 * MINUTE_MS);
   const alcoholBefore = alcoholStart - (112 * DAY_MS + 9 * HOUR_MS);
   const alcoholBeforeThatStart = alcoholBefore - 34 * DAY_MS;
@@ -60,67 +105,67 @@ export function createDemoState(now: number = Date.now()): AppState {
     {
       id: 'demo-alcohol',
       substanceId: 'alcohol',
-      name: 'Alcohol',
+      name: substanceName('alcohol', language),
       icon: 'wine',
       color: 'amber',
       startedAt: iso(alcoholStart),
       createdAt: iso(alcoholBeforeThatStart),
       dailySpend: 14,
-      why: 'Wake up clear-headed and be fully present for my daughter.',
+      why: copy.alcoholWhy,
       resets: [
         {
           id: 'demo-reset-alcohol-2',
           at: iso(alcoholBefore),
           previousStart: iso(alcoholBeforeThatStart),
           previousStreakMs: 34 * DAY_MS,
-          note: 'I thought I could have just one. Now I know better.',
+          note: copy.alcoholSecondNote,
         },
         {
           id: 'demo-reset-alcohol-1',
           at: iso(alcoholStart),
           previousStart: iso(alcoholBefore),
           previousStreakMs: 112 * DAY_MS + 9 * HOUR_MS,
-          note: 'A wedding weekend taught me my limits. I was back on track the next morning.',
+          note: copy.alcoholFirstNote,
         },
       ],
     },
     {
       id: 'demo-nicotine',
       substanceId: 'nicotine',
-      name: 'Nicotine',
+      name: substanceName('nicotine', language),
       icon: 'cigarette',
       color: 'teal',
       startedAt: iso(nicotineStart),
       createdAt: iso(nicotineStart - 21 * DAY_MS),
       dailySpend: 10,
-      why: 'Breathe easier on morning runs and be free of the 6pm cravings.',
+      why: copy.nicotineWhy,
       resets: [
         {
           id: 'demo-reset-nicotine-1',
           at: iso(nicotineStart),
           previousStart: iso(nicotineStart - (21 * DAY_MS + 4 * HOUR_MS + 30 * MINUTE_MS)),
           previousStreakMs: 21 * DAY_MS + 4 * HOUR_MS + 30 * MINUTE_MS,
-          note: 'A stressful deadline got the better of me. Trying again with more support this time.',
+          note: copy.nicotineNote,
         },
       ],
     },
     {
       id: 'demo-cannabis',
       substanceId: 'cannabis',
-      name: 'Cannabis',
+      name: substanceName('cannabis', language),
       icon: 'leaf',
       color: 'moss',
       startedAt: iso(cannabisStart),
       createdAt: iso(cannabisStart - 34 * DAY_MS),
       dailySpend: 8,
-      why: 'Think clearly and show up as myself.',
+      why: copy.cannabisWhy,
       resets: [
         {
           id: 'demo-reset-cannabis-1',
           at: iso(cannabisStart),
           previousStart: iso(cannabisStart - (34 * DAY_MS + 2 * HOUR_MS)),
           previousStreakMs: 34 * DAY_MS + 2 * HOUR_MS,
-          note: 'Old friends, old habit. I know I can do this.',
+          note: copy.cannabisNote,
         },
       ],
     },
@@ -136,7 +181,7 @@ export function createDemoState(now: number = Date.now()): AppState {
 
   return {
     counters,
-    settings: { onboarded: true, name: 'Sam', currency: 'USD', isDemo: true },
+    settings: { onboarded: true, name: 'Sam', currency: 'USD', isDemo: true, language },
     pledges,
   };
 }
@@ -214,6 +259,7 @@ export function normalizeState(raw: unknown): AppState | null {
       name: typeof rawSettings.name === 'string' ? rawSettings.name.slice(0, 24) : '',
       currency: typeof rawSettings.currency === 'string' ? rawSettings.currency : 'USD',
       isDemo: Boolean(rawSettings.isDemo),
+      language: isLanguage(rawSettings.language) ? rawSettings.language : 'en',
     },
     pledges,
   };

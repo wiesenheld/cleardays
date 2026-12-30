@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
   Info,
   LockKeyhole,
@@ -10,11 +9,12 @@ import {
   Trophy,
   Waves,
 } from 'lucide-react';
-import type { Counter, SubstanceTemplate } from '../types';
-import { CATEGORY_LABELS, SUBSTANCES } from '../data/substances';
+import type { Counter, Language, SubstanceTemplate } from '../types';
+import { categoryLabel, substanceName, SUBSTANCES } from '../data/substances';
 import { useNow } from '../hooks/useNow';
 import { DAY_MS, fromLocalInput, HOUR_MS, MINUTE_MS, SECOND_MS, toLocalInput } from '../lib/time';
 import { cx } from '../lib/utils';
+import { t, tn } from '../i18n';
 import { CounterCard } from '../components/CounterCard';
 import { BrandLockup } from '../components/Brand';
 import { Glyph } from '../components/Icons';
@@ -32,17 +32,15 @@ export interface OnboardingResult {
 interface OnboardingProps {
   onFinish: (result: OnboardingResult) => void;
   onDemo: () => void;
+  onLanguageChange?: (lang: Language) => void;
 }
 
 type Step = 0 | 1 | 2;
 
 const CATEGORY_ORDER: SubstanceTemplate['category'][] = ['substance', 'habit'];
 
-const WELCOME_FEATURES = [
-  { icon: Timer, label: 'Live timers' },
-  { icon: Trophy, label: 'Milestones' },
-  { icon: Waves, label: 'Urge toolkit' },
-];
+const WELCOME_FEATURE_ICONS = [Timer, Trophy, Waves] as const;
+const WELCOME_FEATURE_KEYS = ['onboard.featureTimers', 'onboard.featureMilestones', 'onboard.featureUrge'] as const;
 
 export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
   const [step, setStep] = useState<Step>(0);
@@ -57,7 +55,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
     const start = Date.now() - (46 * DAY_MS + 6 * HOUR_MS + 22 * MINUTE_MS + 9 * SECOND_MS);
     return {
       id: 'preview',
-      name: 'Alcohol',
+      name: substanceName('alcohol'),
       icon: 'wine',
       color: 'pine',
       startedAt: new Date(start).toISOString(),
@@ -110,7 +108,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
       return !Number.isFinite(ms) || ms > nowMs + 60_000;
     });
     if (invalid) {
-      setError('Choose a valid start time for every counter — it can’t be in the future.');
+      setError(t('onboard.datesError'));
       return;
     }
     setError('');
@@ -127,22 +125,20 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
           <BrandLockup compact />
           <span className="onboard-private">
             <LockKeyhole size={12} strokeWidth={2.2} aria-hidden="true" />
-            Private
+            {t('onboard.private')}
           </span>
         </header>
 
         <div className="welcome-body">
           <div className="welcome-copy">
-            <h1 className="welcome-title">Every clear hour counts.</h1>
-            <p className="welcome-lead">
-              Track your time away from the things that were holding you back — one day at a time.
-            </p>
+            <h1 className="welcome-title">{t('onboard.title')}</h1>
+            <p className="welcome-lead">{t('onboard.lead')}</p>
           </div>
 
           <div className="preview-shell" aria-hidden="true">
             <span className="preview-pill">
               <span className="live-dot" />
-              Live preview
+              {t('onboard.livePreview')}
             </span>
             <div className="preview-tilt">
               <CounterCard counter={previewCounter} now={now} interactive={false} />
@@ -150,23 +146,26 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
           </div>
 
           <div className="feature-row">
-            {WELCOME_FEATURES.map(({ icon: Icon, label }) => (
-              <div key={label} className="feature-chip">
-                <Icon size={18} strokeWidth={2} aria-hidden="true" />
-                <span>{label}</span>
-              </div>
-            ))}
+            {WELCOME_FEATURE_KEYS.map((key, i) => {
+              const Icon = WELCOME_FEATURE_ICONS[i];
+              return (
+                <div key={key} className="feature-chip">
+                  <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                  <span>{t(key)}</span>
+                </div>
+              );
+            })}
           </div>
 
           <div className="welcome-cta">
             <button type="button" className="btn btn-primary btn-large btn-block" onClick={() => setStep(1)}>
-              Set up my counters
+              {t('onboard.setup')}
             </button>
             <button type="button" className="btn btn-text btn-block" onClick={onDemo}>
               <Sparkles size={15} strokeWidth={2.1} aria-hidden="true" />
-              Explore with a sample journey
+              {t('onboard.exploreDemo')}
             </button>
-            <p className="welcome-note">No account. No judgement. Just yours.</p>
+            <p className="welcome-note">{t('onboard.note')}</p>
           </div>
         </div>
       </div>
@@ -180,14 +179,14 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
           type="button"
           className="round-btn"
           onClick={() => setStep((s) => (s === 2 ? 1 : 0))}
-          aria-label="Go back"
+          aria-label={t('onboard.goBack')}
         >
           <ArrowLeft size={19} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <div
           className="step-track"
           role="progressbar"
-          aria-label="Setup progress"
+          aria-label={t('onboard.progressAria')}
           aria-valuemin={1}
           aria-valuemax={3}
           aria-valuenow={step + 1}
@@ -203,14 +202,14 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
         <>
           <div className="onboarding-scroll" ref={scrollRef}>
             <div className="onboard-heading">
-              <p className="eyebrow">Step 2 of 3</p>
-              <h1 className="onboard-title">What are you leaving behind?</h1>
-              <p className="onboard-lead">Pick everything you want a timer for. You can add more later.</p>
+              <p className="eyebrow">{t('onboard.step2')}</p>
+              <h1 className="onboard-title">{t('onboard.chooseTitle')}</h1>
+              <p className="onboard-lead">{t('onboard.chooseLead')}</p>
             </div>
 
             {CATEGORY_ORDER.map((category) => (
-              <section key={category} className="onboard-group" aria-label={CATEGORY_LABELS[category]}>
-                <h2 className="onboard-group-title">{CATEGORY_LABELS[category]}</h2>
+              <section key={category} className="onboard-group" aria-label={categoryLabel(category)}>
+                <h2 className="onboard-group-title">{categoryLabel(category)}</h2>
                 <div className="onboard-grid">
                   {SUBSTANCES.filter((s) => s.category === category).map((s) => {
                     const isSelected = selected.includes(s.id);
@@ -225,7 +224,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
                         <span className="onboard-tile-icon" aria-hidden="true">
                           <Glyph icon={s.icon} size={19} strokeWidth={2} />
                         </span>
-                        <span className="onboard-tile-name">{s.name}</span>
+                        <span className="onboard-tile-name">{substanceName(s)}</span>
                         {isSelected && (
                           <span className="onboard-tile-check" aria-hidden="true">
                             <Check size={13} strokeWidth={3} />
@@ -239,15 +238,15 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
             ))}
             <p className="onboard-tip">
               <Info size={14} strokeWidth={2} aria-hidden="true" />
-              Leaving behind something not listed? You can create a custom counter once you&rsquo;re in.
+              {t('onboard.tipCustom')}
             </p>
           </div>
 
           <footer className="onboard-foot">
             <p className="foot-hint">
               {selected.length === 0
-                ? 'Choose at least one to continue.'
-                : `${selected.length} selected`}
+                ? t('onboard.chooseAtLeast')
+                : tn('onboard.selectedOne', 'onboard.selectedOther', selected.length)}
             </p>
             <button
               type="button"
@@ -255,7 +254,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
               disabled={selected.length === 0}
               onClick={goToDates}
             >
-              Continue
+              {t('onboard.continue')}
             </button>
           </footer>
         </>
@@ -263,23 +262,21 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
         <>
           <div className="onboarding-scroll" ref={scrollRef}>
             <div className="onboard-heading">
-              <p className="eyebrow">Step 3 of 3</p>
-              <h1 className="onboard-title">When did it begin?</h1>
-              <p className="onboard-lead">
-                Set when each clock should start. An estimate is okay — what matters is from here on.
-              </p>
+              <p className="eyebrow">{t('onboard.step3')}</p>
+              <h1 className="onboard-title">{t('onboard.datesTitle')}</h1>
+              <p className="onboard-lead">{t('onboard.datesLead')}</p>
             </div>
 
             <label className="field onboard-name-field">
               <span className="field-label">
-                What should we call you? <span className="field-optional">optional</span>
+                {t('onboard.nameLabel')} <span className="field-optional">{t('common.optional')}</span>
               </span>
               <input
                 className="text-input"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value.slice(0, 24))}
-                placeholder="First name or nickname"
+                placeholder={t('settings.namePlaceholder')}
                 autoComplete="given-name"
                 autoCapitalize="words"
                 maxLength={24}
@@ -287,10 +284,10 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
             </label>
 
             <div className="onboard-dates-head">
-              <h2 className="onboard-group-title">Your clocks</h2>
+              <h2 className="onboard-group-title">{t('onboard.yourClocks')}</h2>
               {selectedTemplates.length > 1 && (
                 <button type="button" className="text-link" onClick={setAllNow}>
-                  Set all to now
+                  {t('onboard.setAllNow')}
                 </button>
               )}
             </div>
@@ -305,10 +302,10 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
                       <span className="date-card-icon" aria-hidden="true">
                         <Glyph icon={template.icon} size={19} strokeWidth={2} />
                       </span>
-                      <span className="date-card-name">{template.name}</span>
+                      <span className="date-card-name">{substanceName(template)}</span>
                     </div>
                     <label className="date-card-input-wrap">
-                      <span>Clear since</span>
+                      <span>{t('form.clearSince')}</span>
                       <input
                         type="datetime-local"
                         className="date-card-input"
@@ -319,7 +316,7 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
                           setDrafts((prev) => ({ ...prev, [template.id]: Number.isFinite(next) ? next : NaN }));
                           setError('');
                         }}
-                        aria-label={`Clear since date for ${template.name}`}
+                        aria-label={t('onboard.dateAria', { name: substanceName(template) })}
                       />
                     </label>
                   </div>
@@ -335,14 +332,13 @@ export function Onboarding({ onFinish, onDemo }: OnboardingProps) {
 
             <p className="onboard-tip">
               <Info size={14} strokeWidth={2} aria-hidden="true" />
-              Started earlier than today? Adjust the date now, or fine-tune it anytime from the counter&rsquo;s edit
-              screen.
+              {t('onboard.tipDates')}
             </p>
           </div>
 
           <footer className="onboard-foot">
             <button type="button" className="btn btn-primary btn-large btn-block" onClick={finish}>
-              Start my counters
+              {t('onboard.start')}
             </button>
           </footer>
         </>

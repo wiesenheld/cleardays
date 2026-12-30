@@ -35,7 +35,7 @@ No account. No cloud. No judgement. Just yours.
 - **Urge toolkit** — a guided 4‑in · 4‑hold · 6‑out breathing orb with a 14‑second loop, grounding actions, and your own “why” brought back when you need it most.
 - **Your why** — a sentence to return to on hard days, surfaced on the counter page, in the edit form and inside the urge toolkit.
 - **Journey** — combined clear days, longest streak, money kept, pledges kept, milestone moments and every past chapter in one calm page.
-- **Settings** — name, currency (USD, EUR, GBP, CAD, AUD, INR), load the sample journey, clear all data, privacy and care notes.
+- **Settings** — name, currency (USD, EUR, GBP, CAD, AUD, INR), **language (English, Deutsch, Français)**, load the sample journey, clear all data, privacy and care notes.
 - **Sample journey** — a complete three‑counter demo with past chapters, notes and five days of pledges. Load it from the welcome screen or Settings; start fresh whenever you like.
 
 ### Made for a phone

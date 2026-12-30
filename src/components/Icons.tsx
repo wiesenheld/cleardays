@@ -28,6 +28,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { IconKey } from '../types';
+import { t, type TranslationKey } from '../i18n';
 
 export const ICONS: Record<IconKey, LucideIcon> = {
   wine: Wine,
@@ -59,6 +60,11 @@ export const ICONS: Record<IconKey, LucideIcon> = {
 };
 
 export const ICON_KEYS = Object.keys(ICONS) as IconKey[];
+
+/** Localised accessible name for an icon choice. */
+export function iconLabel(key: IconKey): string {
+  return t(`icon.${key}` as TranslationKey);
+}
 
 interface GlyphProps {
   icon: IconKey;

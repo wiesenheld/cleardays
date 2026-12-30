@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Sprout, Sun } from 'lucide-react';
 import type { Counter, ResetEntry } from '../types';
-import { MILESTONES, type Milestone } from '../data/milestones';
+import { MILESTONES, milestoneText, type Milestone } from '../data/milestones';
+import { displayCounterName } from '../data/substances';
 import { navigate } from '../hooks/useRoute';
 import { useNow } from '../hooks/useNow';
-import { formatDate, formatFriendlyDuration, formatMoney, formatShortSpan, plural } from '../lib/format';
+import { formatDate, formatFriendlyDuration, formatMoney, formatShortSpan } from '../lib/format';
 import { longestStreakMs, totalSaved } from '../lib/state';
 import { DAY_MS, elapsedMs, parseTime } from '../lib/time';
 import { cx } from '../lib/utils';
+import { getLocale, t, tn } from '../i18n';
 import { Glyph } from '../components/Icons';
 
 interface JourneyProps {
@@ -61,28 +63,28 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
   return (
     <main className="screen journey-screen">
       <header className="page-head">
-        <p className="eyebrow">Overview</p>
-        <h1 className="page-title">Journey</h1>
-        <p className="page-sub">Quiet days add up to something remarkable.</p>
+        <p className="eyebrow">{t('journey.eyebrow')}</p>
+        <h1 className="page-title">{t('journey.title')}</h1>
+        <p className="page-sub">{t('journey.lead')}</p>
       </header>
 
-      <section className="journey-hero" aria-label="Journey summary">
-        <p className="journey-hero-eyebrow">Clear days, combined</p>
+      <section className="journey-hero" aria-label={t('journey.summaryAria')}>
+        <p className="journey-hero-eyebrow">{t('journey.combined')}</p>
         <div className="journey-big">
-          <span className="journey-big-number">{combinedDays.toLocaleString()}</span>
-          <span className="journey-big-unit">{combinedDays === 1 ? 'day' : 'days'}</span>
+          <span className="journey-big-number">{combinedDays.toLocaleString(getLocale())}</span>
+          <span className="journey-big-unit">{tn('journey.dayOne', 'journey.dayOther', combinedDays)}</span>
         </div>
         <div className="journey-mini-grid">
           <div className="journey-mini">
-            <span className="journey-mini-label">Longest streak</span>
+            <span className="journey-mini-label">{t('journey.longest')}</span>
             <strong className="journey-mini-value">{bestStreak > 0 ? formatShortSpan(bestStreak) : '—'}</strong>
           </div>
           <div className="journey-mini">
-            <span className="journey-mini-label">Money kept</span>
+            <span className="journey-mini-label">{t('journey.money')}</span>
             <strong className="journey-mini-value">{formatMoney(moneyKept, currency)}</strong>
           </div>
           <div className="journey-mini">
-            <span className="journey-mini-label">Pledges kept</span>
+            <span className="journey-mini-label">{t('journey.pledges')}</span>
             <strong className="journey-mini-value">{pledgeCount}</strong>
           </div>
         </div>
@@ -93,10 +95,10 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
           <span className="empty-icon" aria-hidden="true">
             <Sun size={26} strokeWidth={1.9} />
           </span>
-          <h2>Your story isn&rsquo;t written yet.</h2>
-          <p>Add your first counter and this page will fill with milestones, savings and chapters worth celebrating.</p>
+          <h2>{t('journey.emptyTitle')}</h2>
+          <p>{t('journey.emptyBody')}</p>
           <button type="button" className="btn btn-primary" onClick={() => navigate('/home')}>
-            Go to Today
+            {t('journey.goToday')}
           </button>
         </section>
       ) : (
@@ -105,12 +107,12 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
             <div className="section-row section-row-tight">
               <div>
                 <h2 id="moments-heading" className="section-title section-title-small">
-                  Milestone moments
+                  {t('journey.moments')}
                 </h2>
                 <p className="section-sub">
                   {moments.length > 0
-                    ? `${moments.length} ${plural(moments.length, 'moment')} earned so far.`
-                    : 'Your first moment is on its way.'}
+                    ? tn('journey.momentsSubOne', 'journey.momentsSubOther', moments.length)
+                    : t('journey.momentsNone')}
                 </p>
               </div>
             </div>
@@ -121,39 +123,43 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
                   <Sprout size={20} strokeWidth={2} />
                 </span>
                 <div>
-                  <p className="moments-empty-title">The 24-hour mark is less than a day away.</p>
-                  <p className="moments-empty-copy">The moment you cross a milestone, it will be waiting for you here.</p>
+                  <p className="moments-empty-title">{t('journey.momentsEmptyTitle')}</p>
+                  <p className="moments-empty-copy">{t('journey.momentsEmptyCopy')}</p>
                 </div>
               </div>
             ) : (
               <>
                 <ol className="moments-list">
-                  {visibleMoments.map((moment, index) => (
-                    <li key={moment.key} className={cx('moment-item', index === 0 && 'is-latest')}>
-                      <span className="moment-medal" aria-hidden="true">
-                        <span>{moment.milestone.short}</span>
-                      </span>
-                      <div className="moment-copy">
-                        <p className="moment-title">
-                          {moment.counter.name} <span aria-hidden="true">·</span> {moment.milestone.label}
-                        </p>
-                        <p className="moment-blurb">{moment.milestone.blurb}</p>
-                      </div>
-                      <time className="moment-date" dateTime={new Date(moment.at).toISOString()}>
-                        {formatDate(moment.at, 'medium')}
-                      </time>
-                    </li>
-                  ))}
+                  {visibleMoments.map((moment, index) => {
+                    const text = milestoneText(moment.milestone);
+                    return (
+                      <li key={moment.key} className={cx('moment-item', index === 0 && 'is-latest')}>
+                        <span className="moment-medal" aria-hidden="true">
+                          <span>{text.short}</span>
+                        </span>
+                        <div className="moment-copy">
+                          <p className="moment-title">
+                            {displayCounterName(moment.counter)} <span aria-hidden="true">·</span> {text.label}
+                          </p>
+                          <p className="moment-blurb">{text.blurb}</p>
+                        </div>
+                        <time className="moment-date" dateTime={new Date(moment.at).toISOString()}>
+                          {formatDate(moment.at, 'medium')}
+                        </time>
+                      </li>
+                    );
+                  })}
                 </ol>
                 {moments.length > 6 && (
                   <button type="button" className="show-more" onClick={() => setShowAllMoments((v) => !v)}>
                     {showAllMoments ? (
                       <>
-                        Show fewer moments <ChevronUp size={15} strokeWidth={2.2} aria-hidden="true" />
+                        {t('journey.fewerMoments')} <ChevronUp size={15} strokeWidth={2.2} aria-hidden="true" />
                       </>
                     ) : (
                       <>
-                        Show all {moments.length} moments <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" />
+                        {t('journey.allMoments', { count: moments.length })}{' '}
+                        <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" />
                       </>
                     )}
                   </button>
@@ -166,9 +172,9 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
             <div className="section-row section-row-tight">
               <div>
                 <h2 id="chapters-heading" className="section-title section-title-small">
-                  Fresh chapters
+                  {t('journey.chapters')}
                 </h2>
-                <p className="section-sub">Every restart is a decision to keep going.</p>
+                <p className="section-sub">{t('journey.chaptersSub')}</p>
               </div>
             </div>
 
@@ -177,10 +183,7 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
                 <span className="chapters-empty-icon" aria-hidden="true">
                   <Sprout size={18} strokeWidth={2} />
                 </span>
-                <p>
-                  No resets logged — and if one happens, it will live here as a chapter, not a failure. Your clocks keep
-                  your past streaks safe.
-                </p>
+                <p>{t('journey.chaptersEmpty')}</p>
               </div>
             ) : (
               <>
@@ -193,10 +196,11 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
                         </span>
                         <div className="chapter-head-copy">
                           <p className="chapter-title">
-                            {counter.name} <span aria-hidden="true">·</span> {formatDate(reset.at, 'medium')}
+                            {displayCounterName(counter)} <span aria-hidden="true">·</span>{' '}
+                            {formatDate(reset.at, 'medium')}
                           </p>
                           <p className="chapter-streak">
-                            A chapter of {formatFriendlyDuration(reset.previousStreakMs)} — kept close.
+                            {t('journey.chapterOf', { duration: formatFriendlyDuration(reset.previousStreakMs) })}
                           </p>
                         </div>
                       </div>
@@ -208,11 +212,12 @@ export function Journey({ counters, currency, pledgeCount }: JourneyProps) {
                   <button type="button" className="show-more" onClick={() => setShowAllChapters((v) => !v)}>
                     {showAllChapters ? (
                       <>
-                        Show fewer chapters <ChevronUp size={15} strokeWidth={2.2} aria-hidden="true" />
+                        {t('journey.fewerChapters')} <ChevronUp size={15} strokeWidth={2.2} aria-hidden="true" />
                       </>
                     ) : (
                       <>
-                        Show all {chapters.length} chapters <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" />
+                        {t('journey.allChapters', { count: chapters.length })}{' '}
+                        <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" />
                       </>
                     )}
                   </button>

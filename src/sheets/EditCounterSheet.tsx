@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Check, Trash2 } from 'lucide-react';
 import type { Counter } from '../types';
 import { COUNTER_FORM_ID, CounterForm, draftFromCounter, type CounterDraft, type CounterFormResult } from '../components/CounterForm';
+import { displayCounterName } from '../data/substances';
+import { t } from '../i18n';
 import { Sheet } from '../components/Sheet';
 
 interface EditCounterSheetProps {
@@ -37,12 +39,12 @@ export function EditCounterSheet({ open, onClose, counter, currency, onSave, onR
     <Sheet
       open={open}
       onClose={onClose}
-      eyebrow="Edit counter"
-      title={`Edit ${counter.name}`}
+      eyebrow={t('edit.eyebrow')}
+      title={t('edit.title', { name: displayCounterName(counter) })}
       footer={
         <button type="submit" form={COUNTER_FORM_ID} className="btn btn-primary btn-block">
           <Check size={18} strokeWidth={2.4} aria-hidden="true" />
-          Save changes
+          {t('edit.save')}
         </button>
       }
     >
@@ -62,9 +64,9 @@ export function EditCounterSheet({ open, onClose, counter, currency, onSave, onR
           }}
         >
           <Trash2 size={16} strokeWidth={2.1} aria-hidden="true" />
-          Remove this counter
+          {t('edit.remove')}
         </button>
-        <p className="danger-hint">Removing a counter deletes its timer and history from this device.</p>
+        <p className="danger-hint">{t('edit.removeHint')}</p>
       </div>
     </Sheet>
   );

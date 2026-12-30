@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ChevronDown, Heart, RotateCcw, ShieldCheck, Sparkles, Trash2, UserRound } from 'lucide-react';
+import { ChevronDown, Globe, Heart, RotateCcw, ShieldCheck, Sparkles, Trash2, UserRound } from 'lucide-react';
 import type { Counter, Settings as SettingsModel } from '../types';
 import { CURRENCIES } from '../lib/format';
+import { LANGUAGES, t, tn } from '../i18n';
 import { BrandMark } from '../components/Brand';
 import { ConfirmSheet } from '../sheets/ConfirmSheet';
 
@@ -31,24 +32,26 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
     }
   };
 
+  const counterCount = `${counters.length} ${tn('settings.counterOne', 'settings.counterOther', counters.length)}`;
+
   return (
     <main className="screen settings-screen">
       <header className="page-head">
-        <p className="eyebrow">Preferences</p>
-        <h1 className="page-title">Settings</h1>
-        <p className="page-sub">Kept privately on this device.</p>
+        <p className="eyebrow">{t('settings.eyebrow')}</p>
+        <h1 className="page-title">{t('settings.title')}</h1>
+        <p className="page-sub">{t('settings.lead')}</p>
       </header>
 
       {settings.isDemo && (
-        <section className="demo-banner" aria-label="Sample journey">
+        <section className="demo-banner" aria-label={t('settings.sampleAria')}>
           <span className="demo-banner-icon" aria-hidden="true">
             <Sparkles size={17} strokeWidth={2} />
           </span>
           <div className="demo-banner-copy">
-            <p className="demo-banner-title">Sample journey</p>
-            <p className="demo-banner-sub">These clocks are example data. Clear them whenever you&rsquo;re ready to begin your own.</p>
+            <p className="demo-banner-title">{t('settings.sampleTitle')}</p>
+            <p className="demo-banner-sub">{t('settings.sampleSub')}</p>
             <button type="button" className="demo-banner-btn" onClick={requestClear}>
-              Start my own journey
+              {t('settings.sampleCta')}
             </button>
           </div>
         </section>
@@ -56,7 +59,7 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
 
       <section className="settings-section" aria-labelledby="you-heading">
         <h2 id="you-heading" className="settings-heading">
-          For you
+          {t('settings.forYou')}
         </h2>
         <div className="settings-card">
           <div className="settings-field">
@@ -66,9 +69,9 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
               </span>
               <div>
                 <label className="settings-label" htmlFor="settings-name">
-                  Name
+                  {t('settings.name')}
                 </label>
-                <p className="settings-meta">Used only for the greeting on Today.</p>
+                <p className="settings-meta">{t('settings.nameMeta')}</p>
               </div>
             </div>
             <input
@@ -77,7 +80,7 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
               type="text"
               value={settings.name}
               onChange={(e) => onUpdateSettings({ name: e.target.value.slice(0, 24) })}
-              placeholder="First name or nickname"
+              placeholder={t('settings.namePlaceholder')}
               autoComplete="given-name"
               autoCapitalize="words"
               maxLength={24}
@@ -93,9 +96,9 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
               </span>
               <div>
                 <label className="settings-label" htmlFor="settings-currency">
-                  Currency
+                  {t('settings.currency')}
                 </label>
-                <p className="settings-meta">Used for savings estimates. Nothing is ever charged.</p>
+                <p className="settings-meta">{t('settings.currencyMeta')}</p>
               </div>
             </div>
             <div className="select-wrap">
@@ -107,7 +110,38 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
               >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.label}
+                    {t(c.labelKey)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" />
+            </div>
+          </div>
+
+          <div className="settings-divider" />
+
+          <div className="settings-field">
+            <div className="settings-row-copy">
+              <span className="settings-row-icon" aria-hidden="true">
+                <Globe size={17} strokeWidth={2} />
+              </span>
+              <div>
+                <label className="settings-label" htmlFor="settings-language">
+                  {t('settings.language')}
+                </label>
+                <p className="settings-meta">{t('settings.languageMeta')}</p>
+              </div>
+            </div>
+            <div className="select-wrap">
+              <select
+                id="settings-language"
+                className="select-input"
+                value={settings.language}
+                onChange={(e) => onUpdateSettings({ language: e.target.value as SettingsModel['language'] })}
+              >
+                {LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.label}
                   </option>
                 ))}
               </select>
@@ -117,13 +151,13 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
         </div>
         <p className="settings-saved">
           <span className="live-dot" aria-hidden="true" />
-          Saved automatically on this device
+          {t('settings.saved')}
         </p>
       </section>
 
       <section className="settings-section" aria-labelledby="data-heading">
         <h2 id="data-heading" className="settings-heading">
-          Your data
+          {t('settings.data')}
         </h2>
         <div className="settings-card settings-actions">
           <button type="button" className="settings-action" onClick={requestDemo}>
@@ -131,8 +165,8 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
               <Sparkles size={17} strokeWidth={2} />
             </span>
             <span className="settings-action-copy">
-              <span className="settings-label">Load sample journey</span>
-              <span className="settings-meta">Explore with three example counters.</span>
+              <span className="settings-label">{t('settings.loadDemo')}</span>
+              <span className="settings-meta">{t('settings.loadDemoMeta')}</span>
             </span>
           </button>
           <div className="settings-divider" />
@@ -142,43 +176,36 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
             </span>
             <span className="settings-action-copy">
               <span className="settings-label">
-                {settings.isDemo ? 'Start with my own counters' : 'Clear all data & start over'}
+                {settings.isDemo ? t('settings.clearDemo') : t('settings.clearAll')}
               </span>
               <span className="settings-meta">
-                {settings.isDemo
-                  ? 'Clear the sample clocks and return to the welcome screen.'
-                  : 'Remove every counter, chapter, note and pledge from this device.'}
+                {settings.isDemo ? t('settings.clearDemoMeta') : t('settings.clearAllMeta')}
               </span>
             </span>
           </button>
         </div>
       </section>
 
-      <section className="privacy-card" aria-label="Privacy">
+      <section className="privacy-card" aria-label={t('settings.privacyAria')}>
         <span className="privacy-icon" aria-hidden="true">
           <ShieldCheck size={20} strokeWidth={2} />
         </span>
         <div>
-          <h2 className="privacy-title">Private by design</h2>
-          <p>
-            Everything you track stays in this app on this device. No account, no cloud, no ads, no tracking.
-          </p>
+          <h2 className="privacy-title">{t('settings.privacyTitle')}</h2>
+          <p>{t('settings.privacyBody')}</p>
         </div>
       </section>
 
-      <section className="care-note" aria-label="A note on care">
+      <section className="care-note" aria-label={t('settings.careAria')}>
         <Heart size={15} strokeWidth={2} aria-hidden="true" />
-        <p>
-          ClearDays is a self-tracking tool, not medical care or crisis support. If you are in immediate danger, contact
-          your local emergency services or someone you trust.
-        </p>
+        <p>{t('settings.careBody')}</p>
       </section>
 
       <footer className="settings-footer">
         <BrandMark size={32} />
         <div>
           <p className="settings-footer-name">ClearDays</p>
-          <p className="settings-footer-meta">Version 1.0</p>
+          <p className="settings-footer-meta">{t('settings.version')}</p>
         </div>
       </footer>
 
@@ -186,19 +213,16 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
         open={pending === 'demo'}
         onClose={() => setPending(null)}
         onConfirm={onLoadDemo}
-        eyebrow="Sample journey"
-        title="Try it with example data?"
+        eyebrow={t('settings.sampleTitle')}
+        title={t('settings.demoConfirmTitle')}
         description={
           <>
-            <p>
-              This replaces the {counters.length} {counters.length === 1 ? 'counter' : 'counters'} currently on this
-              device with three example clocks, notes and past chapters from a fictional journey.
-            </p>
-            <p>Nothing here is uploaded anywhere. You can clear it whenever you like.</p>
+            <p>{t('settings.demoConfirmBody', { counters: counterCount })}</p>
+            <p>{t('settings.demoConfirmNote')}</p>
           </>
         }
-        confirmLabel="Load sample journey"
-        cancelLabel="Keep my data"
+        confirmLabel={t('settings.demoConfirmCta')}
+        cancelLabel={t('settings.keepData')}
         tone="primary"
         icon={<Sparkles size={22} strokeWidth={2} aria-hidden="true" />}
       />
@@ -207,18 +231,15 @@ export function Settings({ settings, counters, onUpdateSettings, onLoadDemo, onC
         open={pending === 'clear'}
         onClose={() => setPending(null)}
         onConfirm={onClearAll}
-        title="Clear everything?"
+        title={t('settings.clearConfirmTitle')}
         description={
           <>
-            <p>
-              This removes all {counters.length} {counters.length === 1 ? 'counter' : 'counters'}, your milestones, notes
-              and pledges from this device, and returns you to the welcome screen.
-            </p>
-            <p>This can&rsquo;t be undone.</p>
+            <p>{t('settings.clearConfirmBody', { counters: counterCount })}</p>
+            <p>{t('common.undoable')}</p>
           </>
         }
-        confirmLabel="Clear everything"
-        cancelLabel="Keep my data"
+        confirmLabel={t('settings.clearConfirmCta')}
+        cancelLabel={t('settings.keepData')}
         icon={<Trash2 size={22} strokeWidth={2} aria-hidden="true" />}
       />
     </main>

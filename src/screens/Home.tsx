@@ -8,7 +8,7 @@ import { cx, initials } from '../lib/utils';
 import { CounterCard } from '../components/CounterCard';
 import { PledgeCard } from '../components/PledgeCard';
 import { AddCounterSheet } from '../sheets/AddCounterSheet';
-import { plural } from '../lib/format';
+import { t, tn } from '../i18n';
 import { useState } from 'react';
 
 interface HomeProps {
@@ -39,13 +39,13 @@ export function Home({ counters, settings, pledges, onPledge, onAddCounter }: Ho
             {greeting}
             {settings.name ? <> {settings.name}</> : null}.
           </h1>
-          <p className="home-sub">Here&rsquo;s to another clear day.</p>
+          <p className="home-sub">{t('home.sub')}</p>
         </div>
         <button
           type="button"
           className={cx('avatar-btn', avatarText && 'has-initials')}
           onClick={() => navigate('/settings')}
-          aria-label="Open settings"
+          aria-label={t('nav.aria')}
         >
           {avatarText ? <span aria-hidden="true">{avatarText}</span> : <UserRound size={19} strokeWidth={2} aria-hidden="true" />}
         </button>
@@ -60,19 +60,17 @@ export function Home({ counters, settings, pledges, onPledge, onAddCounter }: Ho
       <section className="counters-section" aria-labelledby="counters-heading">
         <div className="section-row">
           <div>
-            <h2 id="counters-heading" className="section-title">
-              Your counters
-            </h2>
+            <h2 id="counters-heading" className="section-title">{t('home.counters')}</h2>
             <p className="section-sub">
               {count > 0
-                ? `${count} ${plural(count, 'timer')} running — updating live.`
-                : 'Nothing ticking yet.'}
+                ? `${count} ${tn('home.countersSubOne', 'home.countersSubOther', count)}`
+                : t('home.nothingTicking')}
             </p>
           </div>
           {count > 0 && (
             <button type="button" className="add-btn" onClick={() => setAddOpen(true)}>
               <Plus size={16} strokeWidth={2.6} aria-hidden="true" />
-              Add
+              {t('home.add')}
             </button>
           )}
         </div>
@@ -93,13 +91,11 @@ export function Home({ counters, settings, pledges, onPledge, onAddCounter }: Ho
             <span className="empty-icon" aria-hidden="true">
               <Sun size={26} strokeWidth={1.9} />
             </span>
-            <h3>Your first clear day starts here.</h3>
-            <p>
-              Add a counter for anything you&rsquo;re leaving behind. The clock runs on its own — you just keep going.
-            </p>
+            <h3>{t('home.emptyTitle')}</h3>
+            <p>{t('home.emptyBody')}</p>
             <button type="button" className="btn btn-primary" onClick={() => setAddOpen(true)}>
               <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
-              Add your first counter
+              {t('home.emptyCta')}
             </button>
           </div>
         )}

@@ -29,6 +29,7 @@
   box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.14);
   animation: sheet-up 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
   outline: none;
+  overflow: hidden;
 }
 
 @keyframes sheet-up {
@@ -114,8 +115,11 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   gap: 14px;

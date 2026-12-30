@@ -4,6 +4,9 @@ import type { Counter } from '../types';
 import { formatDate } from '../lib/format';
 import { elapsedMs, milestoneStatus, pad2, parseTime, splitDuration, formatTimeLeft } from '../lib/time';
 import { cx } from '../lib/utils';
+import { t, tn } from '../i18n';
+import { displayCounterName } from '../data/substances';
+import { milestoneText } from '../data/milestones';
 import { Glyph } from './Icons';
 
 interface CounterCardProps {
@@ -19,11 +22,21 @@ export function CounterCard({ counter, now, onOpen, interactive = true }: Counte
   const elapsed = elapsedMs(counter.startedAt, now);
   const parts = splitDuration(elapsed);
   const mile = milestoneStatus(startedAtMs, now);
-  const daysLabel = parts.days === 1 ? 'day' : 'days';
+  const name = displayCounterName(counter);
+  const daysLabel = tn('counter.dayOne', 'counter.dayOther', parts.days);
+  const nextText = mile.next ? milestoneText(mile.next) : null;
+  const nextPhrase = nextText
+    ? t('counter.ariaNext', { milestone: nextText.label, time: formatTimeLeft(mile.remainingMs) })
+    : t('counter.ariaAllReached');
 
-  const ariaLabel = `${counter.name}: ${parts.days} ${daysLabel}, ${parts.hours} hours, ${parts.minutes} minutes. ${
-    mile.next ? `Next milestone ${mile.next.label}, ${formatTimeLeft(mile.remainingMs)} to go.` : 'All milestones reached.'
-  } Open counter.`;
+  const ariaLabel = t('counter.aria', {
+    name,
+    days: parts.days,
+    dayWord: daysLabel,
+    hours: parts.hours,
+    minutes: parts.minutes,
+    nextPhrase,
+  });
 
   const inner: ReactNode = (
     <>
@@ -32,8 +45,10 @@ export function CounterCard({ counter, now, onOpen, interactive = true }: Counte
           <Glyph icon={counter.icon} size={23} strokeWidth={2} />
         </span>
         <span className="counter-heading">
-          <span className="counter-name">{counter.name}</span>
-          <span className="counter-status">Clear since {formatDate(counter.startedAt, 'short')}</span>
+          <span className="counter-name">{name}</span>
+          <span className="counter-status">
+            {t('counter.clearSince', { date: formatDate(counter.startedAt, 'short') })}
+          </span>
         </span>
         {interactive && (
           <span className="counter-chevron" aria-hidden="true">
@@ -49,36 +64,38 @@ export function CounterCard({ counter, now, onOpen, interactive = true }: Counte
         </span>
         <span className="ct-unit">
           <span className="ct-num">{pad2(parts.hours)}</span>
-          <span className="ct-label">hrs</span>
+          <span className="ct-label">{t('counter.hrs')}</span>
         </span>
         <span className="ct-unit">
           <span className="ct-num">{pad2(parts.minutes)}</span>
-          <span className="ct-label">min</span>
+          <span className="ct-label">{t('counter.min')}</span>
         </span>
         <span className="ct-unit">
           <span className="ct-num">{pad2(parts.seconds)}</span>
-          <span className="ct-label">sec</span>
+          <span className="ct-label">{t('counter.sec')}</span>
         </span>
       </span>
 
       <span className="counter-mile">
         <span className="mile-row">
           <span className="mile-label">
-            {mile.next ? (
+            {nextText ? (
               <>
-                Next: <strong>{mile.next.label}</strong>
+                {t('counter.next')} <strong>{nextText.label}</strong>
               </>
             ) : (
-              <>Every milestone earned</>
+              <>{t('counter.allEarned')}</>
             )}
           </span>
           <span className="mile-left">
-            {mile.next ? (
+            {nextText ? (
               <>
-                <strong>{formatTimeLeft(mile.remainingMs)}</strong> to go
+                {t('counter.toGoPrefix')}
+                <strong>{formatTimeLeft(mile.remainingMs)}</strong>
+                {t('counter.toGoSuffix')}
               </>
             ) : (
-              'Keep going'
+              t('counter.keepGoing')
             )}
           </span>
         </span>

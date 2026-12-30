@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Plus, Sparkles } from 'lucide-react';
 import type { Counter, SubstanceTemplate } from '../types';
-import { CATEGORY_LABELS, SUBSTANCES } from '../data/substances';
+import { SUBSTANCES, categoryLabel, substanceName } from '../data/substances';
+import { t } from '../i18n';
 import { cx, uid } from '../lib/utils';
 import {
   COUNTER_FORM_ID,
@@ -80,8 +81,15 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
     onClose();
   };
 
-  const sheetTitle = step === 'pick' ? 'Add a counter' : isCustom ? 'Create your own' : template?.name ?? 'New counter';
-  const sheetEyebrow = step === 'pick' ? 'New counter' : isCustom ? 'Custom' : 'New counter';
+  const sheetTitle =
+    step === 'pick'
+      ? t('add.title')
+      : isCustom
+        ? t('add.titleCustom')
+        : template
+          ? substanceName(template)
+          : t('add.eyebrow');
+  const sheetEyebrow = step === 'pick' ? t('add.eyebrow') : isCustom ? t('add.eyebrowCustom') : t('add.eyebrow');
 
   return (
     <Sheet
@@ -93,19 +101,17 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
         step === 'form' ? (
           <button type="submit" form={COUNTER_FORM_ID} className="btn btn-primary btn-block">
             <Sparkles size={17} strokeWidth={2.2} aria-hidden="true" />
-            Start my clock
+            {t('add.startClock')}
           </button>
         ) : undefined
       }
     >
       {step === 'pick' ? (
         <div className="pick-step">
-          <p className="sheet-lead">
-            What are you leaving behind? Pick one to start its timer — you can add as many as you like.
-          </p>
+          <p className="sheet-lead">{t('add.lead')}</p>
           {CATEGORY_ORDER.map((category) => (
-            <section key={category} className="pick-group" aria-label={CATEGORY_LABELS[category]}>
-              <h3 className="pick-group-title">{CATEGORY_LABELS[category]}</h3>
+            <section key={category} className="pick-group" aria-label={categoryLabel(category)}>
+              <h3 className="pick-group-title">{categoryLabel(category)}</h3>
               <div className="pick-grid">
                 {SUBSTANCES.filter((s) => s.category === category).map((s) => {
                   const tracked = trackedIds.has(s.id);
@@ -116,14 +122,14 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
                       className={cx('pick-tile', tracked && 'is-tracked')}
                       disabled={tracked}
                       onClick={() => chooseTemplate(s)}
-                      aria-label={tracked ? `${s.name} — already tracking` : `Track ${s.name}`}
+                      aria-label={tracked ? t('add.trackedAria', { name: substanceName(s) }) : t('add.trackAria', { name: substanceName(s) })}
                     >
                       <span className="pick-icon">
                         <Glyph icon={s.icon} size={21} strokeWidth={2} />
                       </span>
                       <span className="pick-text">
-                        <span className="pick-name">{s.name}</span>
-                        <span className="pick-meta">{tracked ? 'Tracking' : 'Start a clock'}</span>
+                        <span className="pick-name">{substanceName(s)}</span>
+                        <span className="pick-meta">{tracked ? t('add.metaTracking') : t('add.metaStart')}</span>
                       </span>
                       {tracked && (
                         <span className="pick-mark" aria-hidden="true">
@@ -142,8 +148,8 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
               <Sparkles size={21} strokeWidth={2} aria-hidden="true" />
             </span>
             <span className="pick-text">
-              <span className="pick-name">Something else</span>
-              <span className="pick-meta">A custom substance, habit or promise</span>
+              <span className="pick-name">{t('add.somethingElse')}</span>
+              <span className="pick-meta">{t('add.somethingElseMeta')}</span>
             </span>
             <span className="pick-mark" aria-hidden="true">
               <Plus size={15} strokeWidth={2.4} />
@@ -154,7 +160,7 @@ export function AddCounterSheet({ open, onClose, counters, currency, onAdd }: Ad
         <div className="form-step">
           <button type="button" className="form-back" onClick={goBack}>
             <ArrowLeft size={16} strokeWidth={2.2} aria-hidden="true" />
-            Choose something else
+            {t('add.chooseElse')}
           </button>
           <CounterForm
             draft={draft}

@@ -1,4 +1,5 @@
 import { MILESTONES, type Milestone } from '../data/milestones';
+import { getLocale, t } from '../i18n';
 
 export const SECOND_MS = 1_000;
 export const MINUTE_MS = 60 * SECOND_MS;
@@ -89,27 +90,33 @@ export function milestoneStatus(startedAtMs: number, now: number): MilestoneStat
 
 /** Human-friendly time remaining until a milestone, e.g. "12d 4h" or "38m". */
 export function formatTimeLeft(ms: number): string {
-  if (ms <= 0) return 'now';
+  if (ms <= 0) return t('time.now');
   const totalMinutes = Math.ceil(ms / MINUTE_MS);
-  if (totalMinutes < 60) return `${Math.max(1, totalMinutes)}m`;
+  if (totalMinutes < 60) return t('time.minutesOnly', { minutes: Math.max(1, totalMinutes) });
   const totalHours = Math.floor(totalMinutes / 60);
   const remMinutes = totalMinutes % 60;
-  if (totalHours < 24) return remMinutes > 0 ? `${totalHours}h ${remMinutes}m` : `${totalHours}h`;
+  if (totalHours < 24) {
+    return remMinutes > 0
+      ? t('time.hoursMinutes', { hours: totalHours, minutes: remMinutes })
+      : t('time.hoursOnly', { hours: totalHours });
+  }
   const days = Math.floor(totalHours / 24);
   const remHours = totalHours % 24;
-  return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+  return remHours > 0
+    ? t('time.daysHours', { days, hours: remHours })
+    : t('time.daysOnly', { days });
 }
 
 export function greetingFor(now: number): string {
   const hour = new Date(now).getHours();
-  if (hour < 5) return 'Still up';
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 5) return t('greeting.night');
+  if (hour < 12) return t('greeting.morning');
+  if (hour < 18) return t('greeting.afternoon');
+  return t('greeting.evening');
 }
 
 export function todayLabel(now: number): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLocale(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',

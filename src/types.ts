@@ -78,11 +78,14 @@ export interface Counter {
   resets: ResetEntry[];
 }
 
+export type Language = 'en' | 'de' | 'fr';
+
 export interface Settings {
   onboarded: boolean;
   name: string;
   currency: string;
   isDemo: boolean;
+  language: Language;
 }
 
 export interface AppState {
